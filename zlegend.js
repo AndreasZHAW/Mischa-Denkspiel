@@ -135,11 +135,10 @@
 
   // ═══════════ Hub, Karte, UI ═══════════
   Core.addFeature({id:'arena',ic:'⚔️',name:'Tier-Arena',desc:'Kämpfe mit deinen Tieren, sammle Ruhm',go:()=>{ const s=secO(); s.arena=1; Core.goto(PL.arena.x,PL.arena.z+24); }});
-  Core.addFeature({id:'isl',ic:'🏝️',name:'Schatz-Insel',desc:'Mit dem Boot hinüber, Schätze & Boss-Truhe',go:()=>{ Core.goto(dockBase.x,dockBase.z); }});
+  /* v918: Schatz-Insel (Boot, Graben, Boss-Truhe) entfernt */
   Core.addFeature({id:'tower',ic:'🗼',name:'Legenden-Turm',desc:'50 Stockwerke, 1 Versuch pro Tag',go:()=>{ const s=secO(); s.tower=1; Core.goto(PL.tower.x,PL.tower.z+13); }});
   const PLACES=[
     {k:'arena',ic:'⚔️',n:'Tier-Arena',p:PL.arena,h:'Im Nordosten, weit hinter dem Zoo-Ring, steht eine Kampfarena mit Zuschauerrängen.'},
-    {k:'isl',ic:'🏝️',n:'Schatz-Insel',p:IC,h:'Im Südwesten glitzert ein See mit einer Insel. Am Steg wartet ein Boot.'},
     {k:'tower',ic:'🗼',n:'Legenden-Turm',p:PL.tower,h:'Im Südosten ragt ein sehr hoher Turm mit einer Flamme auf.'}];
   Core.mapExtra=function(){ if(!Core.has()) return; const c=$('zmap-c'); if(!c) return; const g=c.getContext('2d'), S=c.width, WRr=(ZG.WR||335), k=S/2/(WRr+10), X=x=>S/2+x*k, Y=y=>S/2+y*k, s=secO(); const hints=[];
     PLACES.forEach(pl=>{ if(s[pl.k]){ g.font='32px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(pl.ic,X(pl.p.x),Y(pl.p.z)); hints.push(pl.ic+' <b>'+pl.n+'</b> – entdeckt.'); } else { g.fillStyle='rgba(120,80,30,.3)'; g.beginPath(); g.arc(X(pl.p.x+16),Y(pl.p.z-12),50*k+16,0,6.283); g.fill(); g.font='30px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#000'; g.fillText('❓',X(pl.p.x+16),Y(pl.p.z-12)); hints.push('❓ '+pl.h); } });
@@ -152,14 +151,14 @@
     nbtn('zt-btn','🗼 Turm betreten','background:linear-gradient(135deg,#7e57c2,#4527a0);color:#fff').onclick=()=>T.open(); };
   const show=(id,v)=>{ const e=$(id); if(e) e.style.display=v?'block':'none'; };
   let last=performance.now(), upT=0, fT=0;
-  const frame=()=>{ const now=performance.now(), dt=Math.min(.1,(now-last)/1000); last=now; const has=Core.has(); try{ if(I.g) I.g.visible=has; if(A.g) A.g.visible=has; if(T.g) T.g.visible=has; if(has) I.frame(dt,now/1000); if(T.fire) T.fire.scale.setScalar(3.6+Math.sin(now/120)*.5); }catch(e){}
+  const frame=()=>{ const now=performance.now(), dt=Math.min(.1,(now-last)/1000); last=now; const has=Core.has(); try{ if(I.g) I.g.visible=has; if(A.g) A.g.visible=has; if(T.g) T.g.visible=has;  if(T.fire) T.fire.scale.setScalar(3.6+Math.sin(now/120)*.5); }catch(e){}
     upT+=dt; if(upT<.3) return; upT=0; try{ const pl=Pl(), rd=riding(), ok=has&&!rd&&!I.sail; const bp=I.bpos();
       show('za-btn',ok&&dist(pl,PL.arena)<22); show('zt-btn',ok&&dist(pl,PL.tower)<16);
-      const nb=ok&&dist(pl,bp)<9&&(I.at==='dock'?!I.onIsland():I.onIsland()); const bt=$('zi-boat'); if(bt){ bt.textContent=I.at==='dock'?'⛵ Zur Schatz-Insel':'⛵ Zurück zum Festland'; } show('zi-boat',nb);
-      show('zi-dig',ok&&I.onIsland()&&SPOTS.some(p=>dist(pl,p)<4)); show('zi-boss',ok&&dist(pl,BOSS)<5);
+      const nb=false; const bt=$('zi-boat'); if(bt){ bt.textContent=I.at==='dock'?'⛵ Zur Schatz-Insel':'⛵ Zurück zum Festland'; } show('zi-boat',nb);
+      show('zi-dig',false); show('zi-boss',false);
       if(has){ const s=secO(); let ch=0; PLACES.forEach(p=>{ if(!s[p.k]&&dist(pl,p.p)<40){ s[p.k]=1; ch=1; toast('🗺️ Neuer Ort auf der Karte: '+p.n+'!',3500); } }); if(ch) save(); } }catch(e){} };
   const boot=()=>{ try{ if(typeof ZG==='undefined'||!ZG.scene||!ZG.renderer||!zoo()||typeof ZS.mySlot!=='number') return setTimeout(boot,1000);
-      ui(); A.build(); I.build(); T.build(); const r=ZG.renderer, o=r.render.bind(r); r.render=function(s,c){ if(s===ZG.scene){ try{ frame(); }catch(e){} } return o(s,c); };
+      ui(); A.build(); T.build(); const r=ZG.renderer, o=r.render.bind(r); r.render=function(s,c){ if(s===ZG.scene){ try{ frame(); }catch(e){} } return o(s,c); };
     }catch(e){ console.warn('ZLegend boot',e); setTimeout(boot,1500); } };
   window.ZLegend={A,I,T,PL,SPOTS,BOSS,dockBase,dockEnd,boatDock,boatIsl};
   setTimeout(boot,2600);

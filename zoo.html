@@ -132,25 +132,41 @@ body.zmjoy #jzone{opacity:1 !important;filter:none !important}
 body.tutq #z-starter,body.tutq #zcirc-chip,body.tutq #zcirc-open,body.tutq [id$="-chip"]:not(#zm-chip){display:none !important}
 /* v883: Menü links – Handy quer: ein grosser ☰-Knopf, darunter ein Raster mit ALLEN Funktionen */
 #zmm-fab{display:none}
-@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
-  #zmm-fab{display:flex;position:fixed;left:8px;top:8px;z-index:640;width:58px;height:58px;border-radius:16px;align-items:center;justify-content:center;flex-direction:column;gap:0;background:rgba(10,10,10,.78);border:2.5px solid rgba(255,255,255,.5);color:#fff;font:900 1.5rem/1 Arial;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:auto;-webkit-tap-highlight-color:transparent}
-  #zmm-fab small{font:800 .55rem Arial;opacity:.85;margin-top:2px}
-  #zmm-fab .zmm-dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#e63946;color:#fff;font:900 .65rem/18px Arial;text-align:center;display:none}
-  body.zmm #zmm-fab{background:#c0392b;z-index:2147}
-  body.zmm #hud{z-index:1500 !important}
-  body.zmm #mmap,body.zmm #home-arrow-wrap,body.zmm #zh-btn,body.zmm #zx-map,body.zmm #zdrone-btn,body.zmm #zdet-btn,body.zmm #jump-fixed-btn,body.zmm #zm-fab,body.zmm #chat-toggle-btn{visibility:hidden !important}
-  body.zmm #hleft{z-index:2146 !important}
-  #hleft{display:none !important;zoom:1 !important}
-  body.zmm #hleft{display:grid !important;position:fixed !important;left:0 !important;top:0 !important;right:0 !important;bottom:0 !important;max-height:none !important;z-index:2146 !important;background:rgba(6,10,18,.9);padding:12px 12px 12px 76px !important;gap:10px 8px !important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));align-content:start;overflow-y:auto !important}
-  body.zmm #zhearts,body.zmm #wbar{visibility:hidden !important}
-  body.zmm.tutq #hleft{padding-top:82px !important;padding-left:140px !important}
-  body.zmm #hleft .hb{width:auto !important;min-width:0 !important;gap:3px}
-  body.zmm #hleft .hbb{width:56px !important;height:56px !important;font-size:1.7rem !important;border-radius:15px}
-  body.zmm #hleft .hbl{display:block !important;font-size:.7rem !important;text-align:center;line-height:1.1}
-  body.zmm #hleft .zb-grp{display:contents !important}
-  body.zmm #hleft .zb-grp.zb-c{display:contents !important}
-  body.zmm #hleft .zb-hd,body.zmm #hleft #hud-toggle{display:none !important}
+body.zph #zmm-fab{display:flex;position:fixed;left:8px;top:8px;z-index:640;width:58px;height:58px;border-radius:16px;align-items:center;justify-content:center;flex-direction:column;gap:0;background:rgba(10,10,10,.78);border:2.5px solid rgba(255,255,255,.5);color:#fff;font:900 1.5rem/1 Arial;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:auto;-webkit-tap-highlight-color:transparent}
+body.zph #zmm-fab small{font:800 .55rem Arial;opacity:.85;margin-top:2px}
+body.zph #zmm-fab .zmm-dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#e63946;color:#fff;font:900 .65rem/18px Arial;text-align:center;display:none}
+body.zph.zmm #zmm-fab{background:#c0392b;z-index:2147}
+body.zph.zmm #hud{z-index:1500 !important}
+body.zph.zmm #mmap,body.zph.zmm #home-arrow-wrap,body.zph.zmm #zh-btn,body.zph.zmm #zx-map,body.zph.zmm #zdrone-btn,body.zph.zmm #zdet-btn,body.zph.zmm #jump-fixed-btn,body.zph.zmm #zm-fab,body.zph.zmm #chat-toggle-btn{visibility:hidden !important}
+body.zph.zmm #hleft{z-index:2146 !important}
+body.zph #hleft{display:none !important;zoom:1 !important}
+body.zph.zmm #hleft{display:grid !important;position:fixed !important;left:0 !important;top:0 !important;right:0 !important;bottom:0 !important;max-height:none !important;z-index:2146 !important;background:rgba(6,10,18,.9);padding:12px 12px 12px 76px !important;gap:10px 8px !important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));align-content:start;overflow-y:auto !important}
+body.zph.zmm #zhearts,body.zph.zmm #wbar{visibility:hidden !important}
+body.zph.zmm.tutq #hleft{padding-top:82px !important;padding-left:140px !important}
+body.zph.zmm #hleft .hb{width:auto !important;min-width:0 !important;gap:3px}
+body.zph.zmm #hleft .hbb{width:56px !important;height:56px !important;font-size:1.7rem !important;border-radius:15px}
+body.zph.zmm #hleft .hbl{display:block !important;font-size:.7rem !important;text-align:center;line-height:1.1}
+body.zph.zmm #hleft .zb-grp{display:contents !important}
+body.zph.zmm #hleft .zb-grp.zb-c{display:contents !important}
+body.zph.zmm #hleft .zb-hd,body.zph.zmm #hleft #hud-toggle{display:none !important}
+/* v917: Handy (iPhone/Samsung/Android, hoch UND quer): gleiches Menü – im Hochformat liegt der ☰-Knopf oben links, das Raster darunter */
+@media (orientation:portrait){
+  body.zph #zmm-fab{top:calc(8px + env(safe-area-inset-top,0px))}
+  body.zph.zmm #hleft{padding:84px 10px 12px 10px !important;grid-template-columns:repeat(auto-fill,minmax(80px,1fr)) !important}
+  body.zph.zmm.tutq #hleft{padding-top:96px !important;padding-left:10px !important}
 }
+/* v917: Tutorial-Text auf dem Handy: erst groß in der Mitte, nach „Verstanden“ klein oben links (antippbar zum Vergrößern) */
+body.zph #tut-overlay .tut-chip{position:fixed !important;top:calc(8px + env(safe-area-inset-top,0px)) !important;left:74px !important;right:auto !important;bottom:auto !important;transform:none !important;width:auto !important;max-width:min(300px,calc(100vw - 150px)) !important;max-height:none !important;padding:6px 12px !important;border-radius:12px !important;text-align:left !important;pointer-events:auto !important;cursor:pointer}
+body.zph #tut-overlay>button{top:calc(64px + env(safe-area-inset-top,0px)) !important;right:10px !important;padding:5px 10px !important;font-size:.65rem !important}
+body.zph #tut-overlay .tut-big button:not(#tut-ok){display:none !important}
+body.zph #tut-overlay #zi-tb{display:none !important}
+body.zph.tutq #zi-tb,body.zph.tutq #zi-explain,body.zph.tutq .zi-explain{display:none !important}
+body.zph #tut-overlay .tut-chip>*{display:none !important}
+body.zph #tut-overlay .tut-chip>.tut-title{display:block !important;font-size:.8rem !important;margin:0 !important}
+body.zph #tut-overlay .tut-chip>.tut-title::after{content:' · antippen ⤢';opacity:.6;font-weight:700}
+body.zph #tut-overlay .tut-big #zi-tb{display:none !important}
+body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left:50% !important;bottom:auto !important;right:auto !important;transform:translate(-50%,-50%) !important;width:min(92vw,460px) !important;max-height:86vh !important;overflow-y:auto !important;pointer-events:auto !important}
+
 /* v880: Handy im Querformat – Bedienelemente verkleinern (iPad/PC bleiben unverändert) */
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
   #jzone,#wbar,#zhearts,#zm-fab,#chat-toggle-btn,#iprompt{zoom:.72}
@@ -303,9 +319,9 @@ body.tutq #z-starter,body.tutq #zcirc-chip,body.tutq #zcirc-open,body.tutq [id$=
   document.addEventListener('touchend',function(e){const n=Date.now();if(n-lastTap<300)e.preventDefault();lastTap=n;},{passive:false});
   document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
   </script>
-<script src="lang.js?v=916"></script>
-<script src="rewardchests.js?v=916"></script>
-<script src="personality.js?v=916"></script>
+<script src="lang.js?v=919"></script>
+<script src="rewardchests.js?v=919"></script>
+<script src="personality.js?v=919"></script>
 </head>
 <body>
 <script>
@@ -401,6 +417,7 @@ body.tutq #z-starter,body.tutq #zcirc-chip,body.tutq #zcirc-open,body.tutq [id$=
 <div class="hb" id="hb-menu" onclick="ZP.open('menu')"><div class="hbb" style="background:rgba(60,60,60,.8)">☰</div><div class="hbl" data-i18n="zoo.menu">Menü</div></div>
 <div class="hb" onclick="location.reload()" title="Seite aktualisieren"><div class="hbb" style="background:rgba(52,152,219,.8)">🔄</div><div class="hbl" data-i18n="zoo.update">Update</div></div>
 </div>
+<script>/* v917 */(function(){ function z(){ try{ var t=(navigator.maxTouchPoints>0)||('ontouchstart' in window); var m=Math.min(screen.width,screen.height); document.body.classList.toggle('zph', !!(t&&m<=600)); }catch(e){} } z(); window.addEventListener('resize',z); window.addEventListener('orientationchange',function(){ setTimeout(z,200); }); })();</script>
 <script>/* v883 */(function(){ var h=document.getElementById('hleft'); if(h) h.addEventListener('click',function(e){ var hb=e.target.closest&&e.target.closest('.hb'); if(hb||e.target===h) setTimeout(function(){ document.body.classList.remove('zmm'); },60); }); })();</script>
 <!-- WEAPON BAR bottom center -->
 <div id="wbar"><div class="wbtitle">WAFFEN (SLAPS)</div><div class="wbrow" id="wbrow"></div></div>
@@ -625,51 +642,51 @@ body.tutq #z-starter,body.tutq #zcirc-chip,body.tutq #zcirc-open,body.tutq [id$=
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="zgfx.js?v=916"></script>
+<script src="zgfx.js?v=919"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="firebase-state.js?v=916"></script>
-<script src="sanction.js?v=916"></script>
-<script src="zevents.js?v=916"></script>
-<script src="znet.js?v=916"></script>
-<script src="zbases.js?v=916"></script>
-<script src="charheads.js?v=916"></script>
-<script src="zmensch.js?v=916"></script>
-<script src="zfindchest.js?v=916"></script>
-<script src="zambience.js?v=916"></script>
-<script src="znight.js?v=916"></script>
-<script src="zstarter.js?v=916"></script>
-<script src="zcine.js?v=916"></script>
-<script src="zworld.js?v=916"></script>
-<script src="zlang2.js?v=916"></script>
-<script src="ztutlang.js?v=916"></script>
-<script src="zstation.js?v=916"></script>
-<script src="zmountain.js?v=916"></script>
-<script src="zfx.js?v=916"></script>
-<script src="zextra.js?v=916"></script>
-<script src="zreb6.js?v=916"></script>
-<script src="zbots.js?v=916"></script>
-<script src="zlegend.js?v=916"></script>
-<script src="ztutplus.js?v=916"></script>
-<script src="zlift.js?v=916"></script>
-<script src="zfun.js?v=916"></script>
-<script src="zguide.js?v=916"></script>
-<script src="zrules.js?v=916"></script>
-<script src="zsafe.js?v=916"></script>
-<script src="zrebguard.js?v=916"></script>
-<script src="zinbox.js?v=916"></script>
-<script src="zrebcine.js?v=916"></script>
-<script src="zpass.js?v=916"></script>
-<script src="znotify.js?v=916"></script>
-<script src="zdetective.js?v=916"></script>
-<script src="zpirate.js?v=916"></script>
-<script src="zpark.js?v=916"></script>
-<script src="zmenu.js?v=916"></script>
-<script src="zdevice.js?v=916"></script>
-<script src="zmusic.js?v=916"></script>
-<script src="zskill.js?v=916"></script>
-<script src="worlds.js?v=916"></script>
+<script src="firebase-state.js?v=919"></script>
+<script src="sanction.js?v=919"></script>
+<script src="zevents.js?v=919"></script>
+<script src="znet.js?v=919"></script>
+<script src="zbases.js?v=919"></script>
+<script src="charheads.js?v=919"></script>
+<script src="zmensch.js?v=919"></script>
+<script src="zfindchest.js?v=919"></script>
+<script src="zambience.js?v=919"></script>
+<script src="znight.js?v=919"></script>
+<script src="zstarter.js?v=919"></script>
+<script src="zcine.js?v=919"></script>
+<script src="zworld.js?v=919"></script>
+<script src="zlang2.js?v=919"></script>
+<script src="ztutlang.js?v=919"></script>
+<script src="zstation.js?v=919"></script>
+<script src="zmountain.js?v=919"></script>
+<script src="zfx.js?v=919"></script>
+<script src="zextra.js?v=919"></script>
+<script src="zreb6.js?v=919"></script>
+<script src="zbots.js?v=919"></script>
+<script src="zlegend.js?v=919"></script>
+<script src="ztutplus.js?v=919"></script>
+<script src="zlift.js?v=919"></script>
+<script src="zfun.js?v=919"></script>
+<script src="zguide.js?v=919"></script>
+<script src="zrules.js?v=919"></script>
+<script src="zsafe.js?v=919"></script>
+<script src="zrebguard.js?v=919"></script>
+<script src="zinbox.js?v=919"></script>
+<script src="zrebcine.js?v=919"></script>
+<script src="zpass.js?v=919"></script>
+<script src="znotify.js?v=919"></script>
+<script src="zdetective.js?v=919"></script>
+<script src="zpirate.js?v=919"></script>
+<script src="zpark.js?v=919"></script>
+<script src="zmenu.js?v=919"></script>
+<script src="zdevice.js?v=919"></script>
+<script src="zmusic.js?v=919"></script>
+<script src="zskill.js?v=919"></script>
+<script src="worlds.js?v=919"></script>
 <script>
 // ═══ CONSOLE CAPTURE ═══
 (function(){
@@ -1713,7 +1730,7 @@ const REB_NEED={freilassen:3,schritt:2,terminal:2,luckhz:2,luckchain:2,luckups:1
 const REB_FEAT_TXT={
   8:['💰 Einkommen ×500','🎡 Neue Welt: dein eigener Freizeitpark! Baue Wege, Dekos, Essenstände, Fahrgeschäfte und Achterbahnen – Besucher bezahlen mit Mischtalern, die du auch im Zoo nutzt.','🎢 Achterbahnen von Bu:) aus dem Achterbahn-Editor kannst du in deinen Park bauen'],
   7:['💰 Einkommen ×250','🏴‍☠️ Neue Welt: die Piraten-Welt! Segle mit deinem Schiff über das gemeinsame Meer, finde Schätze, kämpfe gegen Seeschlangen und den Kraken, heuere Tiere als Crew an','🍾 Flaschenpost, Händler-Insel (Gold gegen Zoo-Boosts) und Rangliste','↔️ Du kannst jederzeit zwischen Zoo und Piraten-Welt wechseln (🏴‍☠️-Knopf)'],
-  6:['💰 Einkommen ×100','🚂 Zoo-Bahn: Zug mit 4 ausbaubaren Bahnhöfen, jeder Halt gibt Münzen – du kannst mitfahren','🥚 Ei-Brüterei: Eier ausbrüten (1–24 Std.), heraus kommen seltene Tiere','🌦️ Wetter-Meister: du bestimmst für 10 Minuten das Wetter in deinem Zoo – jedes Wetter gibt einen anderen Geld-Bonus','🤖 Pfleger-Roboter: füttert deine Tiere und hat 3 Module (Tempo, Glück, Sammler)','⚔️ Tier-Arena: kämpfe mit deinen Tieren und sammle Ruhm','🏝️ Schatz-Insel: mit dem Boot hinüber, Schätze ausgraben und die Boss-Truhe mit Rätsel öffnen','🗼 Legenden-Turm: 50 Stockwerke, 1 Versuch pro Tag, grosse Belohnungen','🗺️ Alle neuen Orte stehen in der Geheimnis-Karte'],
+  6:['💰 Einkommen ×100','🚂 Zoo-Bahn: Zug mit 4 ausbaubaren Bahnhöfen, jeder Halt gibt Münzen – du kannst mitfahren','🥚 Ei-Brüterei: Eier ausbrüten (1–24 Std.), heraus kommen seltene Tiere','🌦️ Wetter-Meister: du bestimmst für 10 Minuten das Wetter in deinem Zoo – jedes Wetter gibt einen anderen Geld-Bonus','🤖 Pfleger-Roboter: füttert deine Tiere und hat 3 Module (Tempo, Glück, Sammler)','⚔️ Tier-Arena: kämpfe mit deinen Tieren und sammle Ruhm','🗼 Legenden-Turm: 50 Stockwerke, 1 Versuch pro Tag, grosse Belohnungen','🗺️ Alle neuen Orte stehen in der Geheimnis-Karte'],
   1:['🏃 Laufbänder & 🌱 Pflanzen im Shop (Training = schneller beim Tragen)','✨ Golden Slap & ❄️ Ice Slap dauerhaft (kosten beim Benutzen weiterhin MT)','💰 Einkommen ×1,5','🍀 Glücks-Stufen ×5, ×7 und ×10 in der Gondel','🌦️ Wetter im Zoo: Sonne, Regen & Sturm (im Sturm ist es dunkel und Blitze schlagen ein: Treffer = −3 ❤)','🎉 Admin-Events machen dich zum Teil des Spiels (Sturm, Magnet, Mystery-Box, Mini-Wahl …)','💦 Pfützen-Springen im Regen & 👋 Freunde-Winken'],
   2:['💜 Shadow Slap dauerhaft','💰 Einkommen ×3','🍀 Glück-Häufigkeit im Shop und Kleeblatt-Kette (Grün-Glück) in der Gondel','🔊 Schritt-Ton-Knopf'],
   3:['🛗 Geheimer Aufzug: 5 Etagen unter der Erde mit 10 Räumen – Tiere in Gläser legen, Hebel ziehen, bessere Tiere bekommen','🔥 Fire Slap dauerhaft','🕊️ Tiere freilassen','💰 Einkommen ×5','🎫 MT-Pass','🧬 Zucht-Maschine','📖 Sammelalbum & 🎯 Deko-Quests','🌟 ×100 Glücks-Bonus (Gondel)','🧑 Besucher-Wünsche: Besucher wünschen sich ein Tier – erfülle es für Trinkgeld, Glücks- oder Geld-Boost'],
@@ -1923,7 +1940,7 @@ const MTPass = {
     body.innerHTML='<div style="background:rgba(255,255,255,.05);border-radius:10px;padding:10px;margin-bottom:10px;text-align:center">'
       +'<div style="font-size:1.3rem;font-weight:900;color:#FFD700">'+xp+' XP</div>'
       +'<div style="font-size:.68rem;color:rgba(255,255,255,.5)">Season endet in '+daysLeft+' Tag'+(daysLeft===1?'':'en')+' — dann alles zurückgesetzt</div>'
-      +'<div style="font-size:.65rem;color:rgba(255,255,255,.35);margin-top:6px">Slap = 10 XP · Tier kaufen = 30 XP · Tier verkaufen = 50 XP · Tier freilassen = 100 XP</div></div>'
+      +'<div style="font-size:.65rem;color:rgba(255,255,255,.35);margin-top:6px">Slap = 10 XP · Tier kaufen = 30 XP · Tier verkaufen = 50 XP</div></div>'
       +MTPASS_TIERS.map((t,i)=>tierRow(t,i,false)).join('')
       +'<div style="font-weight:900;color:#B388FF;margin:14px 0 6px;text-align:center">🌟 SUPER-PASS'+(passDone?'':' (erst normalen Pass ganz durchspielen)')+'</div>'
       +MTPASS_SUPER_TIERS.map((t,i)=>tierRow(t,i,true)).join('');
@@ -2593,7 +2610,9 @@ const ZG={
     console.log('🎮 Canvas init:', W, 'x', H);
     try{
       this.renderer=new THREE.WebGLRenderer({canvas, antialias:false, alpha:false, powerPreference:'default', failIfMajorPerformanceCaveat:false});
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+      /* v917: Handys (iPhone/Samsung, DPR 3) rendern sonst 9 Pixel pro Bildpunkt + Bloom/Farbkorrektur/FXAA → starkes Ruckeln. Auf Handys max. 1.5 (Tablets/PC bleiben bei 2). */
+      const _phone=(()=>{ try{ return Math.min(screen.width,screen.height)<=600&&((navigator.maxTouchPoints>0)||('ontouchstart' in window)); }catch(e){ return false; } })();
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, _phone?1.5:2));
       this.renderer.setSize(W, H, false);
       this.renderer.shadowMap.enabled=false;
       this.renderer.setClearColor(0x87CEEB, 1);
@@ -5010,7 +5029,7 @@ const ZG={
   _rebGates(){
     const z=ZS.zoo; if(!z) return;
     const show=(el,on)=>{ if(el) el.style.display=on?'':'none'; };
-    show(G('hb-mtpass'), rebHas('mtpass'));
+    show(G('hb-mtpass'), false);
     show(G('hb-footstep-style'), rebHas('schritt'));
     try{ (this._breedMeshes||[]).forEach(m=>{ m.visible=rebHas('zucht'); }); (this._terminalMeshes||[]).forEach(m=>{ m.visible=rebHas('terminal'); }); }catch(e){}
     const gl=G('gluck'), g50=G('gluck50');
@@ -8652,7 +8671,6 @@ const REB_TUT={
       _RT('r6wx','🌦️ Wetter-Meister','Du bestimmst für <b>10 Minuten</b> das Wetter in deinem Zoo: Sonne, Klar, Regen oder Sturm – jedes Wetter gibt einen anderen <b>Geld-Bonus</b>. Danach 30 Minuten Pause.'),
       _RT('r6rob','🤖 Pfleger-Roboter','Der Roboter läuft durch deinen Zoo und füttert die Tiere. Er hat 3 Module zum Ausbauen: <b>Tempo</b> (mehr Geld), <b>Glück</b> (Glücks-Boost) und <b>Sammler</b> (sammelt Münzen).'),
       _RT('r6arena','⚔️ Tier-Arena','Wähle ein Tier aus deinem Zoo und kämpfe gegen einen Gegner: Angriff, Block oder Spezial. Siege geben <b>Ruhm</b> und MT. Täglich bis zu 10 Kämpfe.'),
-      _RT('r6isl','🏝️ Schatz-Insel','Fahre mit dem Boot hinüber, grabe an den ❌ nach Schätzen und löse das Rätsel der <b>Boss-Truhe</b> (1× pro Tag).'),
       _RT('r6tower','🗼 Legenden-Turm','50 Stockwerke mit kleinen Aufgaben (Reaktion, Rechnen, Merken, Tippen). <b>1 Versuch pro Tag</b> – ab Stock 10, 20, 30, 40 und 50 gibt es Belohnungen.'),
       _RT('r6train','🚂 Zoo-Bahn','Im Süden fährt ein Zug im Kreis. Baue <b>Bahnhöfe</b> aus: bei jedem Halt bekommst du Münzen. Mit „Einsteigen“ fährst du eine Runde mit.'),
       _RT('r6egg','🥚 Ei-Brüterei','Kaufe oder finde Eier (Arena, Insel, Turm), lege sie in die Brut-Kuppeln. Nach 1–24 Stunden schlüpft ein <b>seltenes Tier</b>.',{clip:'egg'}),
@@ -8696,7 +8714,6 @@ const REB_TUT={
   3:[ _RT('r3a','🔄 Neu durch Rebirth 3','Nur das, was jetzt neu ist:'),
       _RT('r3slap','🔥 Fire Slap &amp; ×5','Der <b>Fire Slap</b> ist jetzt dauerhaft in deiner Waffen-Leiste, und dein Einkommen ist ×5.',{target:'#wbar',boxTop:true}),
       _RT('r3free','🕊️ Tiere freilassen','Tippe ein Tier in deinem Gehege an — jetzt kannst du es <b>freilassen</b>.'),
-      _RT('r3pass','🎫 MT-Pass','Hier öffnest du den <b>MT-Pass</b> mit Belohnungen für deinen Fortschritt.',{target:'#hb-mtpass'}),
       {id:'r3b1',title:'🧬 Zucht-Maschine',text:'Die <b>Zucht-Maschine</b> kreuzt Tiere zu neuen. Folge dem Pfeil und lauf hin!',target:null,arrow:true,arrowTarget:'breed',arrowTop:'34%',action:'proximity',clip:'breed'},
       _RT('r3b2','🧬 So benutzt du sie','Tippe die Maschine an (oder drück [E]), wähle zwei Tiere und lass sie züchten.'),
       _RT('r3menu','📖 Sammelalbum &amp; 🎯 Deko-Quests','Beides findest du im <b>Menü</b>. Dort kannst du das Album ansehen und Deko-Quests erledigen.',{target:'#hb-menu'}),
@@ -8877,7 +8894,7 @@ const Tutorial={
     /* v884: Am Anfang darf kein Geld fehlen – für die erste Katze immer genug da */
     try{ const _z=ZS.zoo, _c=ANIMALS.find(x=>x.id==='cat'); if(_z&&_c&&!(_z.enc||[]).some(Boolean)&&/^(gondola|gluck|buy)$/.test(s.id)&&((ZS.dsMT||0)+_z.mt)<_c.p){ _z.mt=_c.p-(ZS.dsMT||0); ZS.save&&ZS.save(); ZG._updHUD&&ZG._updHUD(); try{ if(!G('p-gond').classList.contains('off')){ ZP._rGond(); } }catch(e){} } }catch(e){}
     try{ document.body.classList.add('tutq'); document.body.classList.toggle('tutq2',!/^(slap|hearts|menu|menuinfo|shop|shopcont|events)$/.test(s.id)); }catch(e){}
-    try{ const _ph=matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)').matches; document.body.classList.toggle('zmm', !!(_ph&&s.target&&/^#hb-/.test(s.target))); }catch(e){}
+    try{ const _ph=document.body.classList.contains('zph'); document.body.classList.toggle('zmm', !!(_ph&&s.target&&/^#hb-/.test(s.target))); }catch(e){}
     this._curStep=s;
     const overlay=document.createElement('div');
     overlay.id='tut-overlay';
@@ -8939,7 +8956,7 @@ const Tutorial={
     box.style.cssText='position:fixed;'+(s.boxTop?'top:5%':'bottom:'+(/^close(el)?:/.test(s.action||'')?'14px':'190px'))+';left:50%;transform:translateX(-50%);z-index:2147483600;pointer-events:'+(s.action==='button'?'auto':'none')+';background:rgba(10,10,20,.95);border:2px solid #FFD700;border-radius:16px;padding:16px 20px;max-width:88vw;width:360px;text-align:center;color:#fff';
     box.innerHTML='<div style="font-weight:900;color:#FFD700;font-size:1.05rem;margin-bottom:6px">'+s.title+'</div>'
       +'<div style="font-size:.85rem;color:rgba(255,255,255,.8);line-height:1.4">'+s.text+'</div>'
-      +'<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);font-size:.68rem;color:rgba(255,255,255,.45)">💡 Tipp: schreib jederzeit <b style="color:#FFD700">/tipps</b> in den Chat, um dieses Tutorial nochmal zu sehen!</div>';
+      +'';
     if(s.action==='button'){
       const btn=document.createElement('button');
       btn.textContent='Los geht’s →';
@@ -8961,6 +8978,24 @@ const Tutorial={
       const xb=document.createElement('button'); xb.textContent='✕'; xb.setAttribute('aria-label','Hinweis ausblenden'); xb.style.cssText='position:absolute;right:4px;top:4px;width:30px;height:30px;border:none;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:.9rem;pointer-events:auto;cursor:pointer'; xb.onclick=()=>box.remove(); box.appendChild(xb);
     }
     if(s.action==='button'){ box.style.maxHeight=box.style.maxHeight||'calc(100vh - 230px)'; box.style.overflowY='auto'; box.style.touchAction='pan-y'; box.style.webkitOverflowScrolling='touch'; box.style.overscrollBehavior='contain'; }
+    // v917: Handy: Text erst GROSS in der Mitte, nach „Verstanden“ klein oben links (antippbar → wieder groß). Inhalt bleibt unangetastet, nur Klassen/Knopf (andere Skripte ergänzen den Kasten später).
+    try{
+      if(document.body.classList.contains('zph')&&s.action!=='button'&&!/^close(el)?:/.test(s.action||'')&&!s.blackout){
+        box.classList.remove('tut-compact'); ['width','top','bottom','padding','max-height'].forEach(p=>box.style.removeProperty(p));
+        const ttl=[...box.children].find(e=>/font-weight:\s*900/.test(e.getAttribute('style')||'')); if(ttl) ttl.classList.add('tut-title');
+        const ok=document.createElement('div'); ok.className='tut-okw'; ok.style.cssText='text-align:center;pointer-events:auto';
+        ok.innerHTML='<button id="tut-ok" style="margin-top:12px;background:linear-gradient(135deg,#FFD700,#E0A800);border:none;color:#000;font-weight:900;padding:11px 28px;border-radius:50px;font-size:.95rem">👍 Verstanden</button>';
+        box.appendChild(ok);
+        const mkBig=()=>{ box.classList.remove('tut-chip'); box.classList.add('tut-big'); };
+        const mkChip=()=>{ box.classList.remove('tut-big'); box.classList.add('tut-chip'); };
+        ok.querySelector('button').onclick=(e)=>{ e.stopPropagation(); mkChip(); };
+        box.addEventListener('click',()=>{ if(box.classList.contains('tut-chip')) mkBig(); });
+        mkBig();
+        const _ens=()=>{ try{ if(!box.isConnected) return; const t=[...box.children].find(e=>/font-weight:\s*900/.test(e.getAttribute('style')||'')&&!e.matches('button')); if(t) t.classList.add('tut-title'); if(!box.contains(ok)) box.appendChild(ok); }catch(e){} };
+        try{ new MutationObserver(_ens).observe(box,{childList:true}); }catch(e){}
+        setTimeout(_ens,300); setTimeout(_ens,1200);
+      }
+    }catch(e){ console.warn('tut big/chip',e); }
     overlay.appendChild(box);
     if(s.action!=='button'){
       const sk=document.createElement('button');
@@ -12015,7 +12050,7 @@ const ZP={
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <button class="btn btnd" style="font-size:.78rem;padding:8px" onclick="ZP._sell(${i})">🗑️ Verkaufen (${$mt(enc.animal.p*.5)})</button>
         <button class="btn btnd" style="font-size:.78rem;padding:8px;background:rgba(39,174,96,.18);border-color:rgba(39,174,96,.3);color:#27AE60" onclick="ZP._oT(${i});ZP.close('enc')">🤝 Traden</button>
-        ${rebHas('freilassen')?`<button class="btn btnd" style="font-size:.78rem;padding:8px;grid-column:1 / -1;background:rgba(0,207,255,.15);border-color:rgba(0,207,255,.3);color:#00CFFF" onclick="ZP._releaseOwn(${i})">🕊️ Freilassen (läuft frei im Zoo herum, +100 XP)</button>`:''}
+        ${rebHas('freilassen')?`<button class="btn btnd" style="font-size:.78rem;padding:8px;grid-column:1 / -1;background:rgba(0,207,255,.15);border-color:rgba(0,207,255,.3);color:#00CFFF" onclick="ZP._releaseOwn(${i})">🕊️ Freilassen (läuft frei im Zoo herum)</button>`:''}
       </div>
     </div>`;
   },

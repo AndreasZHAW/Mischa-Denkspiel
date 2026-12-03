@@ -19,7 +19,6 @@
       if(s.cave) out.push({ic:'🗿',n:'Geheime Höhle',x:-205,z:-60});
       if(r>=3) out.push({ic:'🛗',n:'Geheimer Aufzug',x:-30,z:-160});
       if(s.arena) out.push({ic:'⚔️',n:'Tier-Arena',x:130,z:-140});
-      if(s.isl) out.push({ic:'🏝️',n:'Schatz-Insel',x:-160,z:115});
       if(s.tower) out.push({ic:'🗼',n:'Legenden-Turm',x:170,z:110});
       try{ if(window.ZFun){ if(s.train) out.push({ic:'🚂',n:'Zoo-Bahn',x:ZFun.C.x,z:ZFun.C.z-26}); if(s.egg) out.push({ic:'🥚',n:'Ei-Brüterei',x:ZFun.HP.x,z:ZFun.HP.z+12}); } }catch(e){}
       try{ out.push({ic:'🍀',n:'Glücksrad',x:-42,z:10});
