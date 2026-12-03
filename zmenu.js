@@ -160,11 +160,124 @@
       {say:'Spannend: Ein halber Kreis ist genauso viel wie zwei von vier Vierteln.',draw:[{t:'clear'},T('Gleich viel!',500,78,60,'#1565c0','c'),{t:'pie',x:260,y:330,r:130,n:2},{t:'pfill',x:260,y:330,r:130,n:2,k:1,col:'#43a047'},{t:'pie',x:740,y:330,r:130,n:4},{t:'pfill',x:740,y:330,r:130,n:4,k:2,col:'#43a047'},T('=',500,360,90,'#c62828','c'),T('1/2  =  2/4',500,560,64,'#2e7d32','c')]}
     ];
   }
+
+  const CC=['#e53935','#1e88e5','#43a047','#8e24aa'];
+  function uhrzeit(){
+    const h=rnd(1,11), nx=h%12+1, m4=[15,45][rnd(0,1)];
+    const lab=m4===15?`Viertel nach ${h}`:`Viertel vor ${nx}`;
+    return [
+      {say:'Heute lernen wir die Uhrzeit. Eine Uhr hat zwei Zeiger.',draw:[...title('Die Uhr'),{t:'clock',x:500,y:350,r:160,h:10,m:10}]},
+      {say:'Der kurze, dicke Zeiger zeigt die Stunde. Der lange, rote Zeiger zeigt die Minuten.',draw:[T('kurz = Stunde',200,560,46,'#222','c'),T('lang = Minuten',800,560,46,'#e53935','c')]},
+      {say:`Steht der lange Zeiger oben auf der Zwölf, ist es genau eine volle Stunde. Hier ist es ${h} Uhr.`,draw:[{t:'clear'},T(`${h}:00 Uhr`,500,78,62,'#1565c0','c'),{t:'clock',x:500,y:360,r:170,h:h,m:0}]},
+      {say:`Zeigt der lange Zeiger nach unten auf die Sechs, sind es dreißig Minuten, also halb. Hier ist es halb ${nx}, das ist ${h} Uhr dreißig.`,draw:[{t:'clear'},T(`${h}:30 = halb ${nx}`,500,78,60,'#1565c0','c'),{t:'clock',x:500,y:360,r:170,h:h,m:30}]},
+      {say:m4===15?`Zeigt der lange Zeiger auf die Drei, ist es Viertel nach. Hier ist es ${lab}, also ${h} Uhr fünfzehn.`:`Zeigt der lange Zeiger auf die Neun, ist es Viertel vor. Hier ist es ${lab}, also ${h} Uhr fünfundvierzig.`,draw:[{t:'clear'},T(`${h}:${m4} = ${lab}`,500,78,54,'#1565c0','c'),{t:'clock',x:500,y:360,r:170,h:h,m:m4}]}
+    ];
+  }
+  function geld(){
+    const pr=rnd(7,19)*5, ch=100-pr;
+    const coin=(x,y,r,l,col)=>[{t:'circle',x,y,r,col,fill:col},T(l,x,y+r*.18,r*.62,'#222','c')];
+    return [
+      {say:'Heute geht es um Geld. In Deutschland bezahlen wir mit Euro und Cent.',draw:title('Geld')},
+      {say:'Ein Euro hat hundert Cent. Zwei Fünfzig-Cent-Stücke sind zusammen ein Euro.',draw:[...coin(220,250,80,'50ct','#ffd54f'),...coin(420,250,80,'50ct','#ffd54f'),T('=',560,270,80,'#c62828','c'),...coin(720,250,95,'1 €','#ffe082'),T('1 € = 100 ct',500,460,70,'#2e7d32','c')]},
+      {say:`Jetzt eine Aufgabe: Ein Eis kostet ${pr} Cent. Du bezahlst mit einem Euro.`,draw:[{t:'clear'},T('Rückgeld',500,78,60,'#1565c0','c'),T(`Eis: ${pr} ct`,300,230,64,'#e53935','c'),...coin(700,210,70,'1 €','#ffe082')]},
+      {say:`Wie viel Rückgeld bekommst du? Hundert minus ${pr} ist ${ch}.`,draw:[T(`100 − ${pr} = ${ch}`,500,400,86,'#2e7d32','c'),B(150,320,700,110,'#2e7d32')]},
+      {say:`Du bekommst ${ch} Cent zurück. Tipp: Zähle vom Preis hoch bis zum Euro, dann weißt du es.`,draw:[T(`${ch} ct zurück`,500,540,64,'#1565c0','c')]}
+    ];
+  }
+  function runden(){
+    let n=rnd(11,98); if(n%10===0) n+=3; const L=Math.floor(n/10)*10, R=n%10>=5?L+10:L, X=v=>100+(v-L)*80;
+    return [
+      {say:'Heute lernen wir das Runden. Beim Runden suchen wir die nächste Zehnerzahl.',draw:title('Runden')},
+      {say:`Wir runden die ${n}. Hier ist ein Zahlenstrahl von ${L} bis ${L+10}.`,draw:[Lne(100,330,900,330,'#222',5),{t:'ticks',x:100,y:330,n:10,gap:80,h:26},T(L,100,400,50,'#1565c0','c'),T(L+5,500,400,50,'#777','c'),T(L+10,900,400,50,'#1565c0','c')]},
+      {say:`Die ${n} liegt hier.`,draw:[{t:'circle',x:X(n),y:330,r:16,col:'#e53935',fill:'#e53935'},T(n,X(n),250,64,'#e53935','c')]},
+      {say:'Die Regel: Endet die Zahl auf null bis vier, runden wir ab. Endet sie auf fünf bis neun, runden wir auf.',draw:[T('0 1 2 3 4  →  abrunden',500,480,50,'#43a047','c'),T('5 6 7 8 9  →  aufrunden',500,550,50,'#fb8c00','c')]},
+      {say:`Die ${n} endet auf ${n%10}. Wir runden ${n%10>=5?'auf':'ab'}, auf ${R}.`,draw:[{t:'arc',x1:X(n),x2:X(R),y:330,h:90,col:'#2e7d32'},T(`${n} ≈ ${R}`,500,195,80,'#2e7d32','c')]}
+    ];
+  }
+  function geradeUngerade(){
+    const e=rnd(2,4)*2, o=rnd(2,4)*2+1;
+    return [
+      {say:'Heute: gerade und ungerade Zahlen. Gerade Zahlen kann man in Zweier-Paare aufteilen, ohne dass einer übrig bleibt.',draw:title('Gerade und ungerade')},
+      {say:`Die ${e} ist gerade. Alle Punkte haben einen Partner.`,draw:[D(180,170,e,'#1e88e5',{cols:2,gap:60,r:22}),T(e,240,500,70,'#1e88e5','c')]},
+      {say:`Die ${o} ist ungerade. Ein Punkt bleibt allein übrig.`,draw:[D(660,170,o,'#e53935',{cols:2,gap:60,r:22}),T(o,720,500,70,'#e53935','c'),{t:'circle',x:660,y:170+Math.floor((o-1)/2)*66,r:34,col:'#222'}]},
+      {say:'Du erkennst es an der letzten Ziffer: Null, zwei, vier, sechs, acht sind gerade. Eins, drei, fünf, sieben, neun sind ungerade.',draw:[{t:'clear'},T('Letzte Ziffer',500,78,60,'#1565c0','c'),T('0 2 4 6 8  gerade',500,260,66,'#1e88e5','c'),T('1 3 5 7 9  ungerade',500,400,66,'#e53935','c')]}
+    ];
+  }
+  function formen(){
+    const sl=i=>125+250*i, col=['#e53935','#1e88e5','#43a047','#8e24aa'], nm=['Quadrat','Rechteck','Dreieck','Kreis'], ec=['4 Ecken','4 Ecken','3 Ecken','keine Ecke'], sd=['4 gleiche Seiten','2 lange, 2 kurze','3 Seiten','ganz rund'];
+    return [
+      {say:'Heute lernen wir einfache Formen.',draw:title('Formen')},
+      {say:'Das Quadrat hat vier Ecken und vier gleich lange Seiten.',draw:[B(sl(0)-75,230,150,150,col[0]),T(nm[0],sl(0),450,44,col[0],'c'),T(ec[0],sl(0),505,38,'#555','c')]},
+      {say:'Das Rechteck hat auch vier Ecken, aber zwei lange und zwei kurze Seiten.',draw:[B(sl(1)-95,255,190,100,col[1]),T(nm[1],sl(1),450,44,col[1],'c'),T(ec[1],sl(1),505,38,'#555','c')]},
+      {say:'Das Dreieck hat drei Ecken und drei Seiten.',draw:[{t:'poly',pts:[[sl(2),230],[sl(2)+90,385],[sl(2)-90,385]],col:col[2],fill:col[2]},T(nm[2],sl(2),450,44,col[2],'c'),T(ec[2],sl(2),505,38,'#555','c')]},
+      {say:'Der Kreis ist ganz rund. Er hat keine Ecken.',draw:[{t:'circle',x:sl(3),y:305,r:80,col:col[3]},T(nm[3],sl(3),450,44,col[3],'c'),T(ec[3],sl(3),505,38,'#555','c')]}
+    ];
+  }
+  function umfangFlaeche(){
+    const a=rnd(4,7), b=rnd(2,4);
+    return [
+      {say:'Heute lernen wir Umfang und Fläche bei einem Rechteck.',draw:title('Umfang und Fläche')},
+      {say:`Hier ist ein Rechteck, ${a} Kästchen lang und ${b} Kästchen breit.`,draw:[{t:'grid',x:50,y:170,cols:a,rows:b,s:62,col:'#1e88e5'}]},
+      {say:`Die Fläche ist, wie viel Platz drin ist. Wir zählen die Kästchen: ${a} mal ${b} ist ${a*b}.`,draw:[T('Fläche:',520,230,52,'#1e88e5'),T(`${a} × ${b} = ${a*b}`,520,300,56,'#1e88e5')]},
+      {say:`Der Umfang ist der Weg einmal rundherum. Wir zählen alle vier Seiten zusammen: ${a} plus ${b} plus ${a} plus ${b} ist ${2*(a+b)}.`,draw:[{t:'poly',pts:[[50,170],[50+a*62,170],[50+a*62,170+b*62],[50,170+b*62]],col:'#e53935'},T('Umfang:',520,410,52,'#e53935'),T(`${a}+${b}+${a}+${b} = ${2*(a+b)}`,520,480,48,'#e53935')]}
+    ];
+  }
+  function vergleichen(){
+    const a=rnd(3,6), b=rnd(a+2,9);
+    return [
+      {say:'Heute lernen wir, Zahlen zu vergleichen: größer, kleiner oder gleich.',draw:title('Größer und kleiner')},
+      {say:`Wir vergleichen ${a} und ${b}. Hier sind ${a} blaue Punkte.`,draw:[D(110,190,a,'#1e88e5'),T(a,60,215,46,'#1e88e5','c')]},
+      {say:`Und hier ${b} rote Punkte. Die ${b} hat mehr Punkte.`,draw:[D(110,270,b,'#e53935'),T(b,60,295,46,'#e53935','c')]},
+      {say:`Wir sagen: ${b} ist größer als ${a}, und ${a} ist kleiner als ${b}.`,draw:[T(`${b} > ${a}`,300,450,80,'#e53935','c'),T(`${a} < ${b}`,700,450,80,'#1e88e5','c')]},
+      {say:'Merke: Das Zeichen öffnet sich immer zur größeren Zahl, wie ein hungriges Krokodil-Maul. Sind beide Zahlen gleich, schreiben wir ein Gleichheitszeichen.',draw:[{t:'clear'},T('Krokodil-Regel',500,78,60,'#1565c0','c'),T('Das Maul zeigt zur größeren Zahl!',500,260,50,'#2e7d32','c'),T(`${b} > ${a}`,500,400,90,'#e53935','c'),T('5 = 5',500,530,70,'#555','c')]}
+    ];
+  }
+  function zahlenreihen(){
+    const s=rnd(2,9), d=rnd(2,6), v=i=>s+d*i;
+    const X=i=>110+i*155, ops=[];
+    return [
+      {say:'Heute: Zahlenreihen. Wir suchen die Regel und die nächste Zahl.',draw:title('Zahlenreihen')},
+      {say:`Schau, diese Reihe: ${[0,1,2,3,4].map(v).join(', ')}.`,draw:[0,1,2,3,4].map(i=>T(v(i),X(i),330,70,'#1a237e','c'))},
+      {say:`Von Zahl zu Zahl wird immer ${d} dazugezählt.`,draw:[0,1,2,3].map(i=>({t:'arc',x1:X(i)+30,x2:X(i+1)-30,y:285,h:60,col:'#e53935'})).concat([T('+'+d,X(0)+78,200,44,'#e53935','c'),T('+'+d,X(1)+78,200,44,'#e53935','c'),T('+'+d,X(2)+78,200,44,'#e53935','c'),T('+'+d,X(3)+78,200,44,'#e53935','c')])},
+      {say:`Welche Zahl kommt als Nächstes? ${v(4)} plus ${d} ist ${v(5)}.`,draw:[T('?',X(5),330,70,'#fb8c00','c'),{t:'arc',x1:X(4)+30,x2:X(5)-30,y:285,h:60,col:'#fb8c00'},T(v(5),X(5),460,76,'#2e7d32','c'),B(X(5)-60,390,120,100,'#2e7d32')]},
+      {say:'So findest du bei jeder Zahlenreihe die Regel: Rechne den Abstand zwischen zwei Zahlen aus.',draw:[T('Abstand ausrechnen = Regel!',500,555,52,'#1565c0','c')]}
+    ];
+  }
+  function laengen(){
+    const k=rnd(2,9), mm=rnd(2,9)*10;
+    return [
+      {say:'Heute lernen wir Längen messen: Millimeter, Zentimeter, Meter und Kilometer.',draw:title('Längen')},
+      {say:'Das ist ein Lineal. Jeder Strich ist ein Millimeter, die langen Striche sind Zentimeter.',draw:[Lne(100,340,900,340,'#222',6),{t:'ticks',x:100,y:340,n:100,gap:8,h:18},T('0',100,400,44,'#1565c0','c'),T('5',500,400,44,'#1565c0','c'),T('10 cm',900,400,44,'#1565c0','c')]},
+      {say:'Merke: Ein Zentimeter hat zehn Millimeter.',draw:[{t:'clear'},T('Umrechnen',500,78,60,'#1565c0','c'),T('1 cm = 10 mm',500,210,70,'#e53935','c')]},
+      {say:'Ein Meter hat hundert Zentimeter.',draw:[T('1 m = 100 cm',500,330,70,'#1e88e5','c')]},
+      {say:'Ein Kilometer hat tausend Meter.',draw:[T('1 km = 1000 m',500,450,70,'#43a047','c')]},
+      {say:`Beispiel: ${k} Meter sind ${k} mal hundert, also ${k*100} Zentimeter. Und ${mm} Millimeter sind ${mm/10} Zentimeter.`,draw:[{t:'clear'},T('Beispiele',500,78,60,'#1565c0','c'),T(`${k} m = ${k*100} cm`,500,250,76,'#1e88e5','c'),T(`${mm} mm = ${mm/10} cm`,500,400,76,'#e53935','c')]}
+    ];
+  }
+  function stellenwerte(){
+    const h=rnd(1,9), t=rnd(1,9), e=rnd(1,9), N=h*100+t*10+e, cx=[300,500,700];
+    return [
+      {say:'Heute lernen wir die Stellenwerte. Jede Ziffer in einer Zahl hat einen Platz mit einem Wert.',draw:title('Stellenwerte')},
+      {say:'Von rechts nach links: Einer, Zehner und Hunderter.',draw:[B(200,130,200,90,'#e53935'),B(400,130,200,90,'#1e88e5'),B(600,130,200,90,'#43a047'),T('H',300,200,64,'#e53935','c'),T('Z',500,200,64,'#1e88e5','c'),T('E',700,200,64,'#43a047','c')]},
+      {say:`Unsere Zahl ist ${N}. Die ${h} steht bei den Hundertern, die ${t} bei den Zehnern und die ${e} bei den Einern.`,draw:[T(h,300,330,110,'#e53935','c'),T(t,500,330,110,'#1e88e5','c'),T(e,700,330,110,'#43a047','c')]},
+      {say:`Das heißt: ${h} Hunderter sind ${h*100}, ${t} Zehner sind ${t*10}, und ${e} Einer sind ${e}.`,draw:[T(`${h*100} + ${t*10} + ${e} = ${N}`,500,500,76,'#2e7d32','c')]}
+    ];
+  }
   const TOPICS=[
+    {id:'uhr',n:'Uhrzeit',ic:'🕐',re:/uhr|zeit|stunde/,f:uhrzeit},
+    {id:'geld',n:'Geld',ic:'💶',re:/geld|euro|cent|münz|muenz|rückgeld/,f:geld},
+    {id:'rund',n:'Runden',ic:'🔵',re:/\brund|runden/,f:runden},
+    {id:'gu',n:'Gerade und ungerade',ic:'2️⃣',re:/gerade|ungerade/,f:geradeUngerade},
+    {id:'form',n:'Formen',ic:'🔺',re:/form|quadrat|dreieck|rechteck|kreis|geometr/,f:formen},
+    {id:'umf',n:'Umfang und Fläche',ic:'📐',re:/umfang|fläche|flaeche/,f:umfangFlaeche},
+    {id:'verg',n:'Größer und kleiner',ic:'🐊',re:/größer|groesser|kleiner|vergleich|krokodil/,f:vergleichen},
+    {id:'reihe',n:'Zahlenreihen',ic:'🔢',re:/zahlenreihe|folge|muster/,f:zahlenreihen},
+    {id:'laenge',n:'Längen',ic:'📏',re:/länge|laenge|lineal|meter|zentimeter|kilometer/,f:laengen},
+    {id:'stell',n:'Stellenwerte',ic:'🏛️',re:/stellenwert|hunderter|zehner/,f:stellenwerte},
     {id:'addsub',n:'Addition und Subtraktion',ic:'➕➖',re:/(addit|plus|zusammen).*(subtr|minus|abzieh)|(subtr|minus|abzieh).*(addit|plus|zusammen)|rechnen|grundrechen/,f:addsub},
     {id:'add',n:'Addition',ic:'➕',re:/addit|plus|zusammen|addier/,f:addition},
     {id:'sub',n:'Subtraktion',ic:'➖',re:/subtr|minus|abzieh|subtrah/,f:subtraktion},
-    {id:'mul',n:'Multiplikation',ic:'✖️',re:/multipl|mal|einmaleins|malnehmen/,f:multiplikation},
+    {id:'mul',n:'Multiplikation',ic:'✖️',re:/multipl|\bmal\b|einmaleins|malnehmen/,f:multiplikation},
     {id:'div',n:'Division',ic:'➗',re:/divis|geteilt|teilen|dividier/,f:division},
     {id:'frac',n:'Brüche',ic:'🍕',re:/bruch|brüche|brueche|pizza/,f:brueche}
   ];
@@ -184,11 +297,20 @@
       case 'arc':{ const xm=(o.x1+o.x2)/2, rx=Math.abs(o.x2-o.x1)/2, d=o.x2>o.x1?1:-1; c.beginPath(); let px=o.x1, py=o.y; c.moveTo(px,py); for(let t=0;t<=p+1e-6;t+=.02){ px=xm-d*rx*Math.cos(Math.PI*t); py=o.y-o.h*Math.sin(Math.PI*t); c.lineTo(px,py); } c.stroke(); return [px,py]; }
       case 'xs':{ const n=Math.min(o.pts.length,Math.floor(p*o.pts.length+.999)); let last=o.pts[0]; for(let i=0;i<n;i++){ const q=o.pts[i], f=(i===n-1&&p<1)?Math.min(1,p*o.pts.length-i):1; c.beginPath(); c.moveTo(q[0]-20,q[1]-20); c.lineTo(q[0]-20+40*f,q[1]-20+40*f); c.moveTo(q[0]-20,q[1]+20); c.lineTo(q[0]-20+40*f,q[1]+20-40*f); c.lineWidth=6; c.stroke(); last=q; } return last; }
       case 'pie':{ c.lineWidth=6; c.beginPath(); c.arc(o.x,o.y,o.r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p*2)); c.stroke(); if(p>.5){ const m=Math.ceil((p-.5)*2*o.n); for(let i=0;i<m;i++){ const a=-Math.PI/2+i*2*Math.PI/o.n; c.beginPath(); c.moveTo(o.x,o.y); c.lineTo(o.x+o.r*Math.cos(a),o.y+o.r*Math.sin(a)); c.stroke(); } } return [o.x+o.r*Math.cos(-Math.PI/2+Math.PI*2*Math.min(1,p*2)),o.y+o.r*Math.sin(-Math.PI/2+Math.PI*2*Math.min(1,p*2))]; }
+      case 'poly':{ const P=o.pts, n=P.length; let tot=0; const seg=[]; for(let i=0;i<n;i++){ const a=P[i], b=P[(i+1)%n], l=Math.hypot(b[0]-a[0],b[1]-a[1]); seg.push(l); tot+=l; } let d=p*tot, last=P[0]; c.beginPath(); c.moveTo(P[0][0],P[0][1]); for(let i=0;i<n&&d>0;i++){ const a=P[i], b=P[(i+1)%n], f=Math.min(1,d/seg[i]); last=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]; c.lineTo(last[0],last[1]); d-=seg[i]; } if(p>=1&&o.fill){ c.closePath(); c.save(); c.globalAlpha=.18; c.fillStyle=o.fill; c.fill(); c.restore(); c.stroke(); } else c.stroke(); return last; }
+      case 'grid':{ const N=o.cols*o.rows, k=Math.min(N,Math.ceil(p*N)); let last=[o.x,o.y]; for(let i=0;i<k;i++){ const cx=o.x+(i%o.cols)*o.s, cy=o.y+Math.floor(i/o.cols)*o.s; c.save(); c.globalAlpha=.3; c.fillStyle=o.col; c.fillRect(cx,cy,o.s,o.s); c.restore(); c.lineWidth=3; c.strokeRect(cx,cy,o.s,o.s); last=[cx+o.s/2,cy+o.s/2]; } return last; }
+      case 'ticks':{ const k=Math.min(o.n+1,Math.ceil(p*(o.n+1))); let last=[o.x,o.y]; for(let i=0;i<k;i++){ const x=o.x+i*o.gap, h=o.h*(i%5===0?1.4:1); c.beginPath(); c.moveTo(x,o.y); c.lineTo(x,o.y-h); c.stroke(); last=[x,o.y-h]; } return last; }
+      case 'clock':{ const q=Math.min(1,p*2); c.lineWidth=6; c.beginPath(); c.arc(o.x,o.y,o.r,-Math.PI/2,-Math.PI/2+Math.PI*2*q); c.stroke(); let pen=[o.x,o.y-o.r];
+        if(p>.4){ c.fillStyle='#1a237e'; c.font=Math.round(o.r*.26)+'px '+FONT; c.textAlign='center'; c.textBaseline='middle'; for(let i=1;i<=12;i++){ const a=i*Math.PI/6-Math.PI/2; c.fillText(i,o.x+o.r*.8*Math.cos(a),o.y+o.r*.8*Math.sin(a)); } c.textBaseline='alphabetic'; }
+        if(p>.6){ const f=Math.min(1,(p-.6)/.4), ha=((o.h%12)+o.m/60)*Math.PI/6-Math.PI/2, ma=o.m*Math.PI/30-Math.PI/2;
+          c.strokeStyle='#222'; c.lineWidth=10; c.beginPath(); c.moveTo(o.x,o.y); c.lineTo(o.x+o.r*.5*f*Math.cos(ha),o.y+o.r*.5*f*Math.sin(ha)); c.stroke();
+          c.strokeStyle='#e53935'; c.lineWidth=6; c.beginPath(); c.moveTo(o.x,o.y); pen=[o.x+o.r*.78*f*Math.cos(ma),o.y+o.r*.78*f*Math.sin(ma)]; c.lineTo(pen[0],pen[1]); c.stroke(); }
+        return pen; }
       case 'pfill':{ c.globalAlpha=.7; const m=Math.min(o.k,Math.ceil(p*o.k)); for(let i=0;i<m;i++){ sector(c,o.x,o.y,o.r,-Math.PI/2+i*2*Math.PI/o.n,-Math.PI/2+(i+1)*2*Math.PI/o.n); c.fill(); } c.globalAlpha=1; const a=-Math.PI/2+m*2*Math.PI/o.n; return [o.x+o.r*.6*Math.cos(a),o.y+o.r*.6*Math.sin(a)]; }
     }
     return null;
   }
-  const weight=o=>o.t==='text'?o.s.length*160+400:o.t==='dots'?o.n*200+300:o.t==='xs'?o.pts.length*260+300:o.t==='pie'?1100:o.t==='pfill'?o.k*350+300:o.t==='box'?900:o.t==='arc'?800:700;
+  const weight=o=>o.t==='text'?o.s.length*160+400:o.t==='dots'?o.n*200+300:o.t==='xs'?o.pts.length*260+300:o.t==='pie'?1100:o.t==='pfill'?o.k*350+300:o.t==='box'?900:o.t==='clock'?1800:o.t==='poly'?1100:o.t==='grid'?o.cols*o.rows*90+400:o.t==='ticks'?(o.n+1)*110+300:o.t==='arc'?800:700;
 
   // ───────── Oberfläche / Ablauf ─────────
   const E={}; window.ZBoard=E; let st=null;
@@ -217,6 +339,8 @@
       +'<div id="zb-tray"><button class="g" id="zb-pa">⏸</button><button class="g" id="zb-re">🔁</button><button class="g" id="zb-mu">🔊</button></div></div>'
       +'<div id="zb-bw"><div id="zb-board"><canvas id="zb-cv" width="'+W+'" height="'+H+'"></canvas><div id="zb-pen">✏️</div></div><div id="zb-sub">Wähle ein Thema – die Tafel erklärt es dir mit Stimme und Stift.</div></div>';
     document.body.appendChild(o);
+    /* v921: Hintergrundmusik pausiert, solange die Tafel offen ist (kommt nach dem Schließen von selbst zurück) */
+    const hold=()=>{ try{ if(window.ZBgm&&ZBgm.holdFor) ZBgm.holdFor('board',2500); }catch(e){} }; hold(); clearInterval(E._hi); E._hi=setInterval(hold,1000);
     $('zb-x').onclick=E.close; $('zb-go').onclick=()=>E.start($('zb-in').value); $('zb-in').onkeydown=e=>{ if(e.key==='Enter') E.start($('zb-in').value); };
     o.querySelectorAll('#zb-chips button').forEach(b=>b.onclick=()=>{ const t=TOPICS.find(x=>x.id===b.dataset.t); $('zb-in').value=t.n; E.start(t.n); });
     $('zb-pa').onclick=()=>{ if(!st) return; if(st.paused){ st.paused=false; $('zb-pa').textContent='⏸'; runStep(st.i); } else { st.paused=true; stopSpeech(); chalkOn(false); $('zb-pa').textContent='▶'; } };
@@ -224,7 +348,7 @@
     $('zb-mu').onclick=()=>{ E.muted=!E.muted; if(E.muted) chalkOn(false); $('zb-mu').textContent=E.muted?'🔇':'🔊'; if(E.muted) stopSpeech(); };
     clear(); if(topic){ $('zb-in').value=topic; E.start(topic); }
   };
-  E.close=function(){ stopAll(); const o=$('zb'); if(o) o.remove(); };
+  E.close=function(){ clearInterval(E._hi); try{ if(window.ZBgm&&ZBgm.holdFor) ZBgm.holdFor('board',0); }catch(e){} stopAll(); const o=$('zb'); if(o) o.remove(); };
   function clear(){ const cv=$('zb-cv'); if(cv){ cv.getContext('2d').clearRect(0,0,W,H); } }
   function stopSpeech(){ try{ window.speechSynthesis&&speechSynthesis.cancel(); }catch(e){} }
   function stopAll(){ chalkOn(false); if(st){ st.dead=true; cancelAnimationFrame(st.raf); clearTimeout(st.tm); } stopSpeech(); st=null; }
@@ -273,5 +397,6 @@
     };
     s.raf=requestAnimationFrame(frame);
   }
+  E.preview=function(steps,n){ const c=$('zb-cv').getContext('2d'); c.clearRect(0,0,W,H); let L=[]; steps.slice(0,n).forEach(s=>{ (s.draw||[]).forEach(o=>{ if(o.t==='clear') L=[]; else L.push(o); }); }); L.forEach(o=>drawOp(c,o,1)); };
   E.topics=TOPICS;
 })();
