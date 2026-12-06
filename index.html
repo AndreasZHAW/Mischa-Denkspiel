@@ -22,7 +22,7 @@
     }catch(e){}
   })();
   </script>
-  <link rel="stylesheet" href="main.css?v=923">
+  <link rel="stylesheet" href="main.css?v=925">
   <link rel="stylesheet" href="game.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
   <style>
@@ -178,8 +178,11 @@
   // Aus dem Zoo / der Spielhölle (iframe) NIE das Intro dazwischenschieben.
   { const _q=new URLSearchParams(window.location.search); if(_q.get('fromZoo')==='1' || _q.get('embed')==='1') return; }
   // v878: Kino-Intro beim Öffnen des Links: 1. Mal auf dem Gerät voll, danach 4-s-Kurzfassung (intro.html entscheidet). Einmal pro Tab-Sitzung, nicht bei Neuladen.
-  try { if(sessionStorage.getItem('mischa_intro_done')) return; } catch(e) {}
-  try { const _n=performance.getEntriesByType('navigation')[0]; if(_n && _n.type==='reload') return; } catch(e) {}
+  /* v924: nicht mehr „einmal pro Tab“ (iPad/Lenovo lassen Tabs tagelang offen → Intro kam nie wieder), sondern zeitbasiert: höchstens alle 30 Min. */
+  var _lsOk=false, _recent=false;
+  try { localStorage.setItem('mischa_probe','1'); localStorage.removeItem('mischa_probe'); _lsOk=true; var _last=+localStorage.getItem('mischa_intro_last')||0; _recent=!!_last && (Date.now()-_last) < 30*60*1000; } catch(e) {}
+  if(_lsOk){ if(_recent) return; }
+  else { try { if(sessionStorage.getItem('mischa_intro_done')) return; } catch(e) {} }
   window.location.replace('intro.html');
 })();
 </script>
@@ -239,7 +242,7 @@
   <script src="zlang2.js?v=887"></script>
   <script src="ztrailer.js?v=887"></script>
   <script src="worlds.js?v=887"></script>
-  <script src="firebase-state.js?v=923"></script>
+  <script src="firebase-state.js?v=925"></script>
 <script src="sanction.js?v=887"></script>
   <!-- Games -->
   <script src="math.js?v=887"></script>
@@ -259,7 +262,7 @@
   <script src="catapult.js?v=887"></script>
   <script src="starwars.js?v=887"></script>
   <script src="pong2.js?v=887"></script>
-  <script src="tetris.js?v=923"></script>
+  <script src="tetris.js?v=925"></script>
   <script src="stunt.js?v=887"></script>
   <script src="anagram.js?v=887"></script>
   <script src="colormix.js?v=887"></script>

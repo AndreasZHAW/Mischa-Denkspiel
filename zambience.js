@@ -36,13 +36,13 @@
     const SH=!!(opt&&opt.short); const K=SH?.48:1.74, DUR=10.4*K;
     const css=document.createElement('style');
     css.textContent=
-     '#z-splash{position:fixed;inset:0;z-index:2147483000;background:#000;overflow:hidden;transition:opacity .9s;user-select:none;font-family:"Trajan Pro","Cinzel",Georgia,"Times New Roman",serif;perspective:900px}'
+     '#z-splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;background:#000;overflow:hidden;transition:opacity .9s;user-select:none;font-family:"Trajan Pro","Cinzel",Georgia,"Times New Roman",serif;perspective:900px}'
     +'#z-splash.out{opacity:0;pointer-events:none}'
-    +'#z-splash canvas{position:absolute;inset:0;width:100%;height:100%}'
+    +'#z-splash canvas{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%}'
     +'#z-splash .zs-bar{position:absolute;left:0;right:0;height:7%;background:#000;z-index:5}#z-splash .zs-bar.t{top:0}#z-splash .zs-bar.b{bottom:0}'
-    +'#z-splash .zs-fade{position:absolute;inset:0;background:#000;z-index:6;opacity:1}'
+    +'#z-splash .zs-fade{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;z-index:6;opacity:1}'
     +'#z-splash.go .zs-fade{animation:zsIn 1.2s ease-out forwards}@keyframes zsIn{to{opacity:0}}'
-    +'#z-splash .zs-main{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;pointer-events:none;padding-bottom:4%}#z-splash .zs-title{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .5em;font-weight:900;font-size:min(11.5vw,118px);line-height:1.05}@media (orientation:landscape){#z-splash .zs-title{font-size:min(8vw,100px);flex-wrap:nowrap}}'
+    +'#z-splash .zs-main{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;pointer-events:none;padding-bottom:4%}#z-splash .zs-title{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .5em;font-weight:900;font-size:min(11.5vw,118px);line-height:1.05}@media (orientation:landscape){#z-splash .zs-title{font-size:min(8vw,100px);flex-wrap:nowrap}}'
     +'#z-splash .zs-w{display:flex}'
     +'#z-splash .zs-l{position:relative;display:inline-block;opacity:0;color:#b8860b;-webkit-text-stroke:.05em #e9c46a;text-shadow:.01em .01em #8a6508,.02em .02em #8a6508,.03em .03em #7a5806,.04em .04em #7a5806,.05em .05em #6b4c05,.06em .06em #6b4c05,.07em .07em #5c4004,.09em .09em #4a3403,.11em .11em rgba(0,0,0,.55),.15em .15em .1em rgba(0,0,0,.5)}'
     +'#z-splash .zs-l::after{content:attr(data-t);position:absolute;left:0;top:0;color:transparent;text-shadow:none;background:linear-gradient(180deg,#fff 0%,#dfe7f5 30%,#8fa0bd 50%,#f4f8ff 56%,#a9b6cf 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.012em #fff}'
@@ -157,7 +157,9 @@
     const finish=()=>{ if(done) return; done=true; cancelAnimationFrame(raf); o.classList.add('out'); try{ au.pause(); }catch(e){} duck(false); window.removeEventListener('resize',rs); setTimeout(()=>{ o.remove(); css.remove(); A.splash=false; try{ opt&&opt.onDone&&opt.onDone(); }catch(e){} },950); };
     const begin=()=>{ if(began) return; began=true; o.classList.add('go'); const tp=o.querySelector('.zs-tap'); if(tp) tp.style.display='none'; duck(true); t0=performance.now(); raf=requestAnimationFrame(frame); setTimeout(finish,DUR*1000); setTimeout(()=>{ try{ const iv=setInterval(()=>{ au.volume=Math.max(0,au.volume-.07); if(au.volume<=0) clearInterval(iv); },60); }catch(e){} },Math.max(0,(DUR-.9)*1000)); if(opt&&opt.skippable){ setTimeout(()=>{ o.onclick=finish; const sk=document.createElement('div'); sk.textContent='Überspringen ⏭'; sk.style.cssText='position:absolute;right:14px;top:14px;z-index:9;padding:7px 14px;border:1px solid rgba(255,255,255,.35);border-radius:20px;color:#fff;background:rgba(0,0,0,.35);font:600 13px sans-serif;cursor:pointer'; sk.onclick=e=>{ e.stopPropagation(); finish(); }; o.appendChild(sk); },1200); } };
     let p; try{ p=au.play(); }catch(e){}
-    if(p&&p.then) p.then(begin).catch(()=>{ if(SH){ begin(); return; } o.querySelector('.zs-tap').style.display='block'; const go=()=>{ if(began) return; try{ au.currentTime=0; au.play().catch(()=>{}); }catch(e){} begin(); }; o.addEventListener('pointerdown',go,{once:true}); setTimeout(()=>{ if(!began){ begin(); } },8000); });
+    /* v924: hängt play() (iPad/Lenovo: weder Erfolg noch Fehler), startet das Bild nach 3,5 s trotzdem – sonst bliebe der Schirm schwarz */
+    let _rej=false; if(!SH) setTimeout(()=>{ if(!began&&!_rej) begin(); },3500);
+    if(p&&p.then) p.then(begin).catch(()=>{ _rej=true; if(SH){ begin(); return; } o.querySelector('.zs-tap').style.display='block'; const go=()=>{ if(began) return; try{ au.currentTime=0; au.play().catch(()=>{}); }catch(e){} begin(); }; o.addEventListener('pointerdown',go,{once:true}); setTimeout(()=>{ if(!began){ begin(); } },8000); });
     else begin();
   }
   A.playIntro=splash; /* v878: wird von intro.html gestartet (voll beim 1. Öffnen, 4 s danach) */
