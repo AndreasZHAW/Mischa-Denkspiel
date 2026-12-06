@@ -116,3 +116,27 @@ service cloud.firestore {
 ## Was Stufe 2 bräuchte (später, grösserer Umbau)
 Anonyme Firebase-Anmeldung im Spiel + Admin-Rechte über eine Admin-Liste in der Datenbank.
 Erst dann kann man z. B. `zoo_admin_cmd`, Sperren und `zoo_config` nur für Admins schreibbar machen.
+
+---
+
+# Realtime Database: Indexe gegen Ruckler (v929)
+
+## Problem
+Die Diagnose zeigt: `FIREBASE WARNING: Using an unspecified index … ".indexOn": "k" / "t" at /zoo_viol` und
+`".indexOn": "createdAt" at /zoo_trades`. Ohne Index lädt jeder Spieler bei jedem Start die GANZE Tabelle
+(zoo_viol ≈ 106 KB, mehrfach) und filtert im Browser – das ist ein Ruckler beim Start und danach.
+
+## Fix (einmalig in Firebase Console → Realtime Database → Regeln)
+Ersetze die Regeln mit (die Freigaben bleiben gleich, neu sind nur die `.indexOn`-Zeilen):
+
+```json
+{
+  "rules": {
+    ".read": true,
+    ".write": true,
+    "zoo_viol":   { ".indexOn": ["k", "t"] },
+    "zoo_trades": { ".indexOn": ["createdAt"] }
+  }
+}
+```
+Dann "Veröffentlichen" klicken.

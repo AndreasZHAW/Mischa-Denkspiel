@@ -1703,7 +1703,7 @@
     },
     // ── Eingesaugt / Rächen ──
     _sucked(from){
-      if(S.on) return; try{ if(((ZS.zoo&&ZS.zoo.reb)||0)<1) return; }catch(e){} /* v913: vor dem 1. Rebirth nicht einsaugbar */ try{ if(ZG.carrying) ZG._dropCarried(from); }catch(e){}
+      if(S.on) return; /* v928: Einsaugen gilt für alle, auch ohne Rebirth */ try{ if(ZG.carrying) ZG._dropCarried(from); }catch(e){}
       const end=Date.now()+SUCK; try{ ZG._slapStunEnd=end; ZG._stunType='suck'; }catch(e){}
       S._tone(120,500,.5); vib([250,70,250]); big('🌀 EINGESAUGT!','#7fd1ff',1800);
       S.rev={from,till:end+45000,done:false}; S._revUI(from,end);
@@ -1945,7 +1945,7 @@
   // ── Hilfen ──
   const merge=list=>{ const pos=[],col=[]; list.forEach(([g,c,o])=>{ const n=g.index?g.toNonIndexed():g; const p=n.attributes.position.array, cc=new THREE.Color(c); for(let i=0;i<p.length;i+=3){ pos.push(p[i]+o[0],p[i+1]+o[1],p[i+2]+o[2]); col.push(cc.r,cc.g,cc.b); } }); const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); G.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); return G; };
   const windMat=(K,E)=>{ const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}); m.onBeforeCompile=sh=>{ sh.uniforms.uT=L.uT; sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n float hh=max(position.y,0.0); float ph=instanceMatrix[3].x*0.21+instanceMatrix[3].z*0.17; float ww=sin(uT*1.7+ph)+0.5*sin(uT*3.1+ph*1.7); transformed.x+=ww*'+K+'*pow(hh,'+E+'); transformed.z+=cos(uT*1.3+ph)*'+K+'*0.6*pow(hh,'+E+');'); }; return m; };
-  const inst=(geo,mat,pts,sc0,sc1)=>{ const im=new THREE.InstancedMesh(geo,mat,pts.length); const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), up=V3(0,1,0); pts.forEach((p,i)=>{ q.setFromAxisAngle(up,rng()*6.28); const s=sc0+rng()*(sc1-sc0); m4.compose(V3(p[0],0,p[1]),q,V3(s,s*(.9+rng()*.3),s)); im.setMatrixAt(i,m4); }); im.instanceMatrix.needsUpdate=true; im.frustumCulled=false; return im; };
+  const inst=(geo,mat,pts,sc0,sc1)=>{ const im=new THREE.InstancedMesh(geo,mat,pts.length); const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), up=V3(0,1,0); pts.forEach((p,i)=>{ q.setFromAxisAngle(up,rng()*6.28); const s=sc0+rng()*(sc1-sc0); m4.compose(V3(p[0],0,p[1]),q,V3(s,s*(.9+rng()*.3),s)); im.setMatrixAt(i,m4); }); im.instanceMatrix.needsUpdate=true; im.frustumCulled=false; (L._insts||(L._insts=[])).push({im,pts}); return im; };
   const canvasTex=(w,h,fn)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); return t; };
   const emo=(e,sz)=>{ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); x.font='44px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(e,32,36); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})); sp.scale.set(sz,sz,1); return sp; };
   const glowTex=()=>L._gt||(L._gt=canvasTex(64,64,(x,w,h)=>{ const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.35,'rgba(255,255,255,.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); }));
@@ -2006,7 +2006,26 @@
     // Glühen (Bloom-Ersatz): Sonne, Weihnachtsbäume
     try{ if(ZG._sunMesh){ const h=halo(0xfff0a0,70,.5); ZG._sunMesh.add(h); } }catch(e){}
     try{ (ZG._worldTreePositions||[]).forEach(p=>{ const h=halo(0xffe680,9,.7); h.position.set(p.x+5.2,25.6,p.z); g.add(h); L._pulse=L._pulse||[]; L._pulse.push(h); }); }catch(e){}
+    L.fixSlots=fixSlots; try{ fixSlots(g); }catch(e){ console.warn('fixSlots',e); }
     sc.add(g); L.apply();
+  }
+  /* v928: Zoo-Plätze freiräumen (Bäume/Gras/Blumen darin weg) und bei Teichen eine Insel mit Brücke bauen */
+  function fixSlots(g){
+    const cs=[]; const n=(ZG.RING_SLOTS||20); for(let k=0;k<n;k++){ try{ const e=ZG._slotEncPos(k); cs.push({x:e.center.x,z:e.center.z}); }catch(e){} }
+    if(!cs.length) return; const R=26, m4=new THREE.Matrix4(); let removed=0;
+    (L._insts||[]).forEach(o=>{ let ch=false; o.pts.forEach((p,i)=>{ if(cs.some(c=>Math.hypot(p[0]-c.x,p[1]-c.z)<R)){ m4.makeScale(0,0,0); o.im.setMatrixAt(i,m4); ch=true; removed++; } }); if(ch) o.im.instanceMatrix.needsUpdate=true; });
+    const zone=(ZG.ZONES&&ZG.ZONES[0])||{x:0,z:55}; const wood=new THREE.MeshBasicMaterial({color:0x8d5a2b}), rail=new THREE.MeshBasicMaterial({color:0x6b3f1c}), grass=new THREE.MeshBasicMaterial({color:0x5DBB63}), sand=new THREE.MeshBasicMaterial({color:0xd9c58f}); let br=0;
+    (L.ponds||[]).forEach(p=>{ cs.forEach(c=>{ const d=Math.hypot(p.x-c.x,p.z-c.z); if(d>=11.4+6+16) return;
+      // kleine Grün-Insel unter dem Gehege (Wasser liegt auf Höhe .09)
+      const si=new THREE.Mesh(new THREE.CircleGeometry(22,40),sand); si.rotation.x=-Math.PI/2; si.position.set(c.x,.14,c.z); g.add(si);
+      const gi=new THREE.Mesh(new THREE.CircleGeometry(20,40),grass); gi.rotation.x=-Math.PI/2; gi.position.set(c.x,.16,c.z); g.add(gi);
+      // Brücke vom trockenen Ufer zur Insel
+      let ux=c.x-p.x, uz=c.z-p.z; let l=Math.hypot(ux,uz); if(l<1){ ux=zone.x-p.x; uz=zone.z-p.z; l=Math.hypot(ux,uz)||1; } ux/=l; uz/=l;
+      const sx=p.x+ux*(11.4+4), sz=p.z+uz*(11.4+4), ex=c.x+ux*20, ez=c.z+uz*20; // Start: festes Ufer · Ende: Inselrand
+      let bx=ex-sx, bz=ez-sz; const bl=Math.hypot(bx,bz); if(bl<1) return; const ang=-Math.atan2(bz,bx);
+      const deck=new THREE.Mesh(new THREE.BoxGeometry(bl,.3,3.6),wood); deck.position.set((sx+ex)/2,.4,(sz+ez)/2); deck.rotation.y=ang; g.add(deck);
+      [-1.7,1.7].forEach(o=>{ const r=new THREE.Mesh(new THREE.BoxGeometry(bl,.9,.18),rail); r.position.set((sx+ex)/2-uz*o*-1,1.0,(sz+ez)/2+ux*o*-1); r.rotation.y=ang; g.add(r); }); br++; }); });
+    if(removed||br) console.log('[Zoo-Plätze] frei geräumt: '+removed+' Natur-Objekte, '+br+' Brücke(n)');
   }
   L.apply=()=>{ try{ if(L.grp) L.grp.visible=!!cfg.fx; if(window.ZWorld&&ZWorld.grp) ZWorld.grp.visible=!!cfg.deco; }catch(e){} };
 

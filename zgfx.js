@@ -217,6 +217,13 @@ if(uZOn>0.5){ float zl=length(vZN); if(zl>0.01){
   try{ patch(); }catch(e){}
   requestAnimationFrame(loop);
   G.setCull=function(m){ G.cull=m; };
+  /* v929: Ruckler-Logger – schreibt in den Crash-Log (Diagnose), WAS hängt: langsame Frames + langsame Funktionen */
+  (function(){ let lastLog=0, last=0; const lg=(m)=>{ const n=performance.now(); if(n-lastLog<4000) return; lastLog=n; try{ console.warn('[Hitch-debug] '+m); }catch(e){} };
+    const wrap=(o,k,name)=>{ try{ if(!o||typeof o[k]!=='function'||o[k].__hw) return; const f=o[k]; const w=function(){ const t=performance.now(); try{ return f.apply(this,arguments); } finally{ const d=performance.now()-t; if(d>40) lg(name+' dauerte '+Math.round(d)+' ms'); } }; w.__hw=1; o[k]=w; }catch(e){} };
+    function hook(){ try{ if(typeof ZS!=='undefined') wrap(ZS,'save','ZS.save'); }catch(e){} try{ if(typeof ZG!=='undefined'){ wrap(ZG,'_syncMP','_syncMP'); wrap(ZG,'_updateTimeOfDay','Tageszeit'); wrap(ZG,'_updCarryNotifications','Trage-Meldungen'); } }catch(e){} try{ if(typeof Weather!=='undefined') wrap(Weather,'_cycle','Wetterwechsel'); }catch(e){} try{ if(typeof Contest!=='undefined') wrap(Contest,'_computeStandings','Rangliste'); }catch(e){} }
+    setTimeout(hook,4000); setTimeout(hook,15000);
+    (function tk(now){ try{ if(last&&!document.hidden){ const d=now-last; if(d>250&&d<3000) lg('Frame '+Math.round(d)+' ms · Sicht '+G.cull+' m · '+(G.pp?'Effekte an':'ohne Effekte')+' · Auflösung '+((ZGet()&&ZGet().renderer&&ZGet().renderer.getPixelRatio&&ZGet().renderer.getPixelRatio().toFixed(2))||'?')); } last=now; }catch(e){} requestAnimationFrame(tk); })(performance.now());
+  })();
   G.set=function(q){ G.q=q; lss(q); slow=0; try{ ZP._rMenu&&ZP._rMenu(); }catch(e){} try{ ZP.toast('🎨 Grafik-Look: '+({classic:'Klassisch',normal:'Normal',high:'Schön',auto:'Schön'}[q]||q),2200); }catch(e){} };
   G.info=()=>{ try{ return (G.mobile?'Touch-Gerät':'Computer')+' · '+G.label()+(G.pp?' (Effekte an)':'')+' · Körnung '+((G.U&&G.U.uDet.value>0)?'an':'aus')+' · Sicht '+G.cull+' m · '+Math.round(G.fps||0)+' FPS'; }catch(e){ return ''; } };
   G.label=()=>({classic:'Klassisch',normal:'Normal',high:'Schön',auto:'Schön'}[G.q]||'Schön');
