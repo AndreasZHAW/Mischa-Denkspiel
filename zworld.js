@@ -102,6 +102,7 @@
   add('w_pinwheel','Windrad-Blume','🌀',GRP_C,()=>{ const g=new THREE.Group(); const p=mk(new THREE.CylinderGeometry(.06,.08,3,5),0x7cc24a); p.position.y=1.5; g.add(p); const w=new THREE.Group(); w.position.set(0,3.1,.1); g.add(w); [0xe74c3c,0xf1c40f,0x3498db,0x2ecc71].forEach((c,i)=>{ const b=mk(new THREE.BoxGeometry(.9,.9,.04),c); b.position.set(.45,.45,0); const h=new THREE.Group(); h.rotation.z=i*Math.PI/2; h.add(b); w.add(h); });
     g.userData.upd=(t,dt)=>{ w.rotation.z-=dt*3.2; }; return g; });
 
+  setInterval(()=>{ try{ if(window.ZWorld&&ZWorld._wall) ZWorld._wall(); }catch(e){} },8000);
   /* ═══════════ Kern ═══════════ */
   const W=window.ZWorld={
     LIVE, objs:{}, nodes:{}, grp:null, solids:[], open:false, tab:0, pick:null, rot:0, sc:1, col:null, dist:10, lat:0, ghost:null, ring:null, sel:null, mine:[], tap:null, tapMode:false, _inited:false, _t0:performance.now(), _q:'',
@@ -123,8 +124,14 @@
     },
     _set(id,v){
       if(!v||!v.t) return; W.objs[id]=v; if(!W._ensureGrp()){ return; }
-      W._drop3(id); const n=W._build(v); if(!n) return; n.userData.wid=id; n.userData.ph=Math.random()*TAU; n.userData.by=n.position.y; W.grp.add(n); W.nodes[id]=n; W._solids();
+      W._drop3(id); const n=W._build(v); if(!n) return; n.userData.wid=id; n.userData.ph=Math.random()*TAU; n.userData.by=n.position.y; W.grp.add(n); W.nodes[id]=n; W._solids(); try{ W._wfix(n,v); }catch(e){}
     },
+    /* v936: Seen/Teiche, die der Admin gesetzt hat, verschwinden, sobald ein Zoo-Platz in ihnen liegt */
+    _slotCs(){ if(W._cs&&W._cs.length) return W._cs; const a=[]; try{ const n=(ZG.RING_SLOTS||20); for(let k=0;k<n;k++){ const e=ZG._slotEncPos(k); a.push({x:e.center.x,z:e.center.z}); } }catch(e){} if(a.length) W._cs=a; return a; },
+    _isWater(n,v){ if(v&&(v.t==='pond'||v.t==='w_ducks'||v.t==='w_fishpond'||v.t==='w_ripples')) return true; let w=false; try{ n.traverse(o=>{ if(w||!o.isMesh||!o.material||!o.material.color) return; const gt=o.geometry&&o.geometry.type; if(gt!=='CylinderGeometry'&&gt!=='CircleGeometry'&&gt!=='PlaneGeometry') return; const c=o.material.color; if(c.b>c.r+.15&&c.b>.5){ const bb=new THREE.Box3().setFromObject(o), sz=new THREE.Vector3(); bb.getSize(sz); if(sz.y<.6&&Math.max(sz.x,sz.z)>3) w=true; } }); }catch(e){} return w; },
+    _wfix(n,v){ const cs=W._slotCs(); if(!cs.length||!W._isWater(n,v)) return; n.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(n), sz=new THREE.Vector3(), ct=new THREE.Vector3(); bb.getSize(sz); bb.getCenter(ct); const r=Math.max(sz.x,sz.z)/2;
+      const hit=cs.some(c=>Math.hypot(ct.x-c.x,ct.z-c.z)<r+20); if(!!n.userData.wgone!==hit){ n.userData.wgone=hit; if(hit) n.visible=false; if(hit) console.log('[Zoo-Plätze] See/Teich "'+(v&&v.t)+'" entfernt (Zoo-Platz liegt darin)'); } },
+    _wall(){ Object.keys(W.nodes).forEach(id=>{ try{ W._wfix(W.nodes[id],W.objs[id]); }catch(e){} }); },
     _del(id){ delete W.objs[id]; W._drop3(id); W._solids(); if(W.sel===id) W.sel=null; },
     _drop3(id){ const n=W.nodes[id]; if(n){ try{ W.grp.remove(n); }catch(e){} delete W.nodes[id]; } },
     _solids(){
@@ -165,7 +172,7 @@
     frame(dt){
       if(!W.grp) return; const t=(performance.now()-W._t0)/1000, cam=ZG.cam&&ZG.cam.position; if(!cam) return;
       const hide=!!(ZG._jumpActive||ZG._arcadeActive||ZG._mazeActive||ZG._trashActive||ZG._iceRoomActive||ZG._spaceActive); W.grp.visible=!hide&&!(window.ZLife&&ZLife.cfg&&ZLife.cfg.deco===false); if(hide) return;
-      Object.keys(W.nodes).forEach(id=>{ const n=W.nodes[id], v=W.objs[id]; const d=Math.hypot(n.position.x-cam.x,n.position.z-cam.z); n.visible=d<150; if(!n.visible||d>90) return;
+      Object.keys(W.nodes).forEach(id=>{ const n=W.nodes[id], v=W.objs[id]; const d=Math.hypot(n.position.x-cam.x,n.position.z-cam.z); n.visible=d<150&&!n.userData.wgone; if(!n.visible||d>90) return;
         if(n.userData.upd){ n.userData.upd(t,dt); return; } const tp=v&&v.t; if(!tp) return; const ph=n.userData.ph;
         if(W._ANIM.sway.indexOf(tp)>=0) n.rotation.z=Math.sin(t*1.3+ph)*.035; else if(W._ANIM.bob.indexOf(tp)>=0) n.position.y=(n.userData.by||0)+Math.sin(t*1.5+ph)*.3; else if(tp==='campfire') n.scale.y=(v.s||1)*(1+Math.sin(t*13+ph)*.07); });
       if(W.open) W._ghostUpd(false); else if(W.ring) W.ring.visible=false, W.ghost&&(W.ghost.visible=false);
