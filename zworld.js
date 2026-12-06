@@ -1971,7 +1971,7 @@
   // ── Natur bauen ──
   function build(){
     if(L.built) return; L.built=true; const sc=ZG.scene; const g=new THREE.Group(); g.userData.zlife=1; L.grp=g;
-    const occ=occupancy(); const lite=small(); const mult=lite?.55:1;
+    const occ=occupancy(); const lite=small(); const mult=lite?.55:1; /* v926: Gras & Blumen −50 % (weniger Ruckeln), Bäume unverändert */
     // Bäume
     const pine=merge([[new THREE.CylinderGeometry(.35,.45,2.2,6),0x6b4423,[0,1.1,0]],[new THREE.ConeGeometry(2.6,4.2,8),0x1f7a33,[0,4,0]],[new THREE.ConeGeometry(2,3.6,8),0x2a9a42,[0,6.2,0]],[new THREE.ConeGeometry(1.3,3,8),0x35b04e,[0,8.2,0]]]);
     const round=merge([[new THREE.CylinderGeometry(.4,.55,3,6),0x7a5230,[0,1.5,0]],[new THREE.IcosahedronGeometry(2.3,1),0x3d9b3d,[0,4.8,0]],[new THREE.IcosahedronGeometry(1.5,1),0x4cb050,[1.3,5.9,.6]],[new THREE.IcosahedronGeometry(1.5,1),0x2f8a38,[-1.2,5.6,-.7]]]);
@@ -1980,9 +1980,9 @@
     tp.forEach(p=>{ const cx=cellOf(p[0]), cz=cellOf(p[1]); for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const i=cx+a, j=cz+b; if(i>=0&&j>=0&&i<N&&j<N) occ[i*N+j]=1; } });
     // Gras
     const tuft=(()=>{ const pos=[],col=[]; const b=(x,z,h,w,ang,c1,c2)=>{ const ca=Math.cos(ang), sa=Math.sin(ang), a=new THREE.Color(c1), t=new THREE.Color(c2); [[-w/2,0,a],[w/2,0,a],[w*.1,h,t]].forEach(v=>{ pos.push(x+v[0]*ca,v[1],z+v[0]*sa); col.push(v[2].r,v[2].g,v[2].b); }); }; for(let i=0;i<7;i++){ const a=i/7*6.28; b(Math.cos(a)*.12,Math.sin(a)*.12,.38+((i*37)%5)*.07,.09,a*1.7,0x2d7f38,i%2?0x7fd35c:0x58bf55); } const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); G.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); return G; })();
-    const gpts=rnd(occ,Math.round(6500*mult),20,(ZG.WR||210)-7,0); g.add(inst(tuft,windMat('0.22','1.0'),gpts,.8,1.5));
+    const gpts=rnd(occ,Math.round(6500*mult*.5),20,(ZG.WR||210)-7,0); g.add(inst(tuft,windMat('0.22','1.0'),gpts,.8,1.5));
     // Blumen (4 Farben)
-    [0xff5c8a,0xffd23f,0xffffff,0xb388ff].forEach((c,k)=>{ const fl=merge([[new THREE.CylinderGeometry(.02,.02,.5,4),0x3aa04a,[0,.25,0]],[new THREE.SphereGeometry(.11,6,5),c,[0,.55,0]],[new THREE.SphereGeometry(.05,5,4),0xffe066,[0,.62,0]]]); g.add(inst(fl,windMat('0.18','1.0'),rnd(occ,Math.round(170*mult),20,(ZG.WR||210)-7,0),.9,1.6)); });
+    [0xff5c8a,0xffd23f,0xffffff,0xb388ff].forEach((c,k)=>{ const fl=merge([[new THREE.CylinderGeometry(.02,.02,.5,4),0x3aa04a,[0,.25,0]],[new THREE.SphereGeometry(.11,6,5),c,[0,.55,0]],[new THREE.SphereGeometry(.05,5,4),0xffe066,[0,.62,0]]]); g.add(inst(fl,windMat('0.18','1.0'),rnd(occ,Math.round(170*mult*.5),20,(ZG.WR||210)-7,0),.9,1.6)); });
     // Teiche
     L.ponds=[]; const wtex=canvasTex(128,128,(x,w,h)=>{ x.fillStyle='#2f96e0'; x.fillRect(0,0,w,h); x.strokeStyle='rgba(255,255,255,.55)'; x.lineWidth=2; for(let i=0;i<9;i++){ x.beginPath(); const y=i*h/9+6; x.moveTo(0,y); for(let k=0;k<=w;k+=8) x.lineTo(k,y+Math.sin(k/10+i)*3); x.stroke(); } });
     wtex.wrapS=wtex.wrapT=THREE.RepeatWrapping; wtex.repeat.set(3,3);
