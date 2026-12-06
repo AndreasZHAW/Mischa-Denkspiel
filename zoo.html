@@ -319,9 +319,9 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
   document.addEventListener('touchend',function(e){const n=Date.now();if(n-lastTap<300)e.preventDefault();lastTap=n;},{passive:false});
   document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
   </script>
-<script src="lang.js?v=933"></script>
-<script src="rewardchests.js?v=933"></script>
-<script src="personality.js?v=933"></script>
+<script src="lang.js?v=935"></script>
+<script src="rewardchests.js?v=935"></script>
+<script src="personality.js?v=935"></script>
 </head>
 <body>
 <script>
@@ -642,51 +642,51 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="zgfx.js?v=933"></script>
+<script src="zgfx.js?v=935"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="firebase-state.js?v=933"></script>
-<script src="sanction.js?v=933"></script>
-<script src="zevents.js?v=933"></script>
-<script src="znet.js?v=933"></script>
-<script src="zbases.js?v=933"></script>
-<script src="charheads.js?v=933"></script>
-<script src="zmensch.js?v=933"></script>
-<script src="zfindchest.js?v=933"></script>
-<script src="zambience.js?v=933"></script>
-<script src="znight.js?v=933"></script>
-<script src="zstarter.js?v=933"></script>
-<script src="zcine.js?v=933"></script>
-<script src="zworld.js?v=933"></script>
-<script src="zlang2.js?v=933"></script>
-<script src="ztutlang.js?v=933"></script>
-<script src="zstation.js?v=933"></script>
-<script src="zmountain.js?v=933"></script>
-<script src="zfx.js?v=933"></script>
-<script src="zextra.js?v=933"></script>
-<script src="zreb6.js?v=933"></script>
-<script src="zbots.js?v=933"></script>
-<script src="zlegend.js?v=933"></script>
-<script src="ztutplus.js?v=933"></script>
-<script src="zlift.js?v=933"></script>
-<script src="zfun.js?v=933"></script>
-<script src="zguide.js?v=933"></script>
-<script src="zrules.js?v=933"></script>
-<script src="zsafe.js?v=933"></script>
-<script src="zrebguard.js?v=933"></script>
-<script src="zinbox.js?v=933"></script>
-<script src="zrebcine.js?v=933"></script>
-<script src="zpass.js?v=933"></script>
-<script src="znotify.js?v=933"></script>
-<script src="zdetective.js?v=933"></script>
-<script src="zpirate.js?v=933"></script>
-<script src="zpark.js?v=933"></script>
-<script src="zmenu.js?v=933"></script>
-<script src="zdevice.js?v=933"></script>
-<script src="zmusic.js?v=933"></script>
-<script src="zskill.js?v=933"></script>
-<script src="worlds.js?v=933"></script>
+<script src="firebase-state.js?v=935"></script>
+<script src="sanction.js?v=935"></script>
+<script src="zevents.js?v=935"></script>
+<script src="znet.js?v=935"></script>
+<script src="zbases.js?v=935"></script>
+<script src="charheads.js?v=935"></script>
+<script src="zmensch.js?v=935"></script>
+<script src="zfindchest.js?v=935"></script>
+<script src="zambience.js?v=935"></script>
+<script src="znight.js?v=935"></script>
+<script src="zstarter.js?v=935"></script>
+<script src="zcine.js?v=935"></script>
+<script src="zworld.js?v=935"></script>
+<script src="zlang2.js?v=935"></script>
+<script src="ztutlang.js?v=935"></script>
+<script src="zstation.js?v=935"></script>
+<script src="zmountain.js?v=935"></script>
+<script src="zfx.js?v=935"></script>
+<script src="zextra.js?v=935"></script>
+<script src="zreb6.js?v=935"></script>
+<script src="zbots.js?v=935"></script>
+<script src="zlegend.js?v=935"></script>
+<script src="ztutplus.js?v=935"></script>
+<script src="zlift.js?v=935"></script>
+<script src="zfun.js?v=935"></script>
+<script src="zguide.js?v=935"></script>
+<script src="zrules.js?v=935"></script>
+<script src="zsafe.js?v=935"></script>
+<script src="zrebguard.js?v=935"></script>
+<script src="zinbox.js?v=935"></script>
+<script src="zrebcine.js?v=935"></script>
+<script src="zpass.js?v=935"></script>
+<script src="znotify.js?v=935"></script>
+<script src="zdetective.js?v=935"></script>
+<script src="zpirate.js?v=935"></script>
+<script src="zpark.js?v=935"></script>
+<script src="zmenu.js?v=935"></script>
+<script src="zdevice.js?v=935"></script>
+<script src="zmusic.js?v=935"></script>
+<script src="zskill.js?v=935"></script>
+<script src="worlds.js?v=935"></script>
 <script>
 // ═══ CONSOLE CAPTURE ═══
 (function(){
@@ -5046,7 +5046,8 @@ const ZG={
     show(g50, rebHas('luckbonus'));
   },
   _encs(){
-    this.encGr.forEach(g=>this.scene.remove(g)); this.encGr=[];
+    /* v934: nur noch geänderte Gehege neu bauen + alte Meshes/Texturen freigeben (vorher: ALLE Gehege bei jedem Aufruf neu, ohne dispose → Ruckler beim Ablegen + wachsender Grafikspeicher) */
+    this._encCache=this._encCache||{}; const keep=[];
     const z=ZS.zoo; const eps=this.ENCPOS();
     // Sign with my own name over my own enclosures — other players already
     // got one of these (see _renderOtherEnclosures), mine was missing.
@@ -5065,7 +5066,13 @@ const ZG={
       }catch(e){}
     }
     try{ if(window.ZFx&&ZS.player&&typeof ZS.mySlot==='number'){ const _lp=ZS._myPersonality?ZS._myPersonality():null; ZFx.landmark(ZS.player,this._slotEncPos(ZS.mySlot),z.enc,_lp&&_lp.color); } }catch(e){}
-    eps.slice(0,Math.min(ZS.maxE(),eps.length)).forEach((ep,i)=>{
+    const _nE=Math.min(ZS.maxE(),eps.length);
+    Object.keys(this._encCache).forEach(k=>{ if(+k>=_nE){ const c=this._encCache[k]; try{ this.scene.remove(c.g); this._disposeG(c.g); }catch(e){} delete this._encCache[k]; } });
+    eps.slice(0,_nE).forEach((ep,i)=>{
+      const enc=z?.enc?.[i];
+      let sig; try{ sig=[ep.x,ep.z,ep.s,ep.col,enc?[enc.animal.n,enc.animal.e,enc.animal.r,enc.shiny&&enc.shiny.id,$mt(earn(enc,z,this.ev)),(enc.traits||[]).join('+')].join('|'):'-'].join(','); }catch(e){ sig=String(Math.random()); }
+      const cc=this._encCache[i]; if(cc&&cc.sig===sig&&cc.g.parent){ keep.push(cc.g); return; }
+      if(cc){ try{ this.scene.remove(cc.g); this._disposeG(cc.g); }catch(e){} }
       const g=new THREE.Group(); g.position.set(ep.x,0,ep.z); if(ep.s&&ep.s!==1) g.scale.setScalar(ep.s);
       const base=new THREE.Mesh(new THREE.BoxGeometry(7,.2,7),new THREE.MeshBasicMaterial({color:0x4a8a30}));
       base.position.y=.1; g.add(base);
@@ -5073,14 +5080,15 @@ const ZG={
       [[-3,3],[3,3],[3,-3],[-3,-3]].forEach(([px,pz])=>{const po=new THREE.Mesh(new THREE.BoxGeometry(.3,2.2,.3),pm);po.position.set(px,1.1,pz);g.add(po);});
       const rlm=new THREE.MeshBasicMaterial({color:ep.col||0xa05525});
       [[0,3.2,'x'],[0,-3.2,'x'],[-3.2,0,'z'],[3.2,0,'z']].forEach(([px,pz,ax])=>{[1.7,.6].forEach(hy=>{const rg=new THREE.BoxGeometry(ax==='x'?7:.2,.15,ax==='z'?7:.2);const r=new THREE.Mesh(rg,rlm);r.position.set(px,hy,pz);g.add(r);});});
-      const enc=z?.enc?.[i];
       if(enc){const sp=this._anSp(enc.animal,enc.shiny);sp.position.set(0,1.5,0);g.add(sp);g.userData.animalSprite=sp;
         const es=this._txt($mt(earn(enc,z,this.ev))+'/👤',.45,'#00FF88');es.position.set(0,2.9,0);g.add(es);}
       if(enc&&enc.animal&&window.ZEncDecor) ZEncDecor.add(g,enc.animal,i);
       const ns=this._txt('#'+(i+1),.5,'#fff');ns.position.set(-2.9,2.5,-2.9);g.add(ns);
-      g.userData.encIdx=i; this.encGr.push(g); this.scene.add(g);
+      g.userData.encIdx=i; this.scene.add(g); this._encCache[i]={sig,g}; keep.push(g);
     });
+    this.encGr=keep;
   },
+  _disposeG(g){ try{ g.traverse(o=>{ if(o.geometry&&o.geometry.dispose) o.geometry.dispose(); const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; ms.forEach(m=>{ try{ if(m.map&&m.map.dispose) m.map.dispose(); m.dispose&&m.dispose(); }catch(e){} }); }); }catch(e){} },
 
   // Called every frame from _loop() — animates each placed animal according
   // to its species-appropriate idle animation (nod/look/pace/hop/peck/fire).
@@ -7248,6 +7256,13 @@ const ZG={
       mesh.userData.slapType=sl.id;
       mesh.userData.slapCount=(mesh.userData.slapCount||0)+1;
     }
+    /* v935: _mySk muss VOR dem Senden definiert sein – sonst Fehler (TDZ), der still verschluckt wurde → Slaps wurden NIE an das Opfer gesendet */
+    let _mySk='';
+    if(sl.id==='swap'){
+      try{ const opx=this.otherPl[targetName]||{}; const KO=(window.ZLife&&ZLife.KD&&ZLife.KD.kindOf)||(()=>null);
+        const theirs=opx.sk||KO(opx.char)||'boy'; _mySk=(window.ZSkins&&ZSkins.cur&&ZSkins.cur())||KO((ZS._myPersonality?ZS._myPersonality().char:'')||(ZS.char&&ZS.char.e))||'girl';
+        this._kindOv={kind:theirs,until:Date.now()+15000}; ZP.toast('🎭 Du siehst jetzt aus wie '+targetName+' (15s)',2500); }catch(e){}
+    }
     // Broadcast via Realtime Database — NOT Firestore (siehe frühere Kommentare: Firestore-Quota).
     let _sent=false;
     try{if(typeof _rtdb!=='undefined'&&_rtdb&&State._useCloud()){
@@ -7260,12 +7275,6 @@ const ZG={
       _sent=true;
     }}catch(e){}
     // Lokale Effekte: die neuen Effekte laufen über den Broadcast-Listener (auch beim Slapper selbst)
-    let _mySk='';
-    if(sl.id==='swap'){
-      try{ const opx=this.otherPl[targetName]||{}; const KO=(window.ZLife&&ZLife.KD&&ZLife.KD.kindOf)||(()=>null);
-        const theirs=opx.sk||KO(opx.char)||'boy'; _mySk=(window.ZSkins&&ZSkins.cur&&ZSkins.cur())||KO((ZS._myPersonality?ZS._myPersonality().char:'')||(ZS.char&&ZS.char.e))||'girl';
-        this._kindOv={kind:theirs,until:Date.now()+15000}; ZP.toast('🎭 Du siehst jetzt aus wie '+targetName+' (15s)',2500); }catch(e){}
-    }
         if(!_sent || !['golden','shadow','fire','void','gun','bubble'].includes(sl.id)) this._slapEffect(sl, targetName, dur, mesh);
     if(head){ this._bigText('VOLLTREFFER','#ff1f1f',1800); }
     try{ if(dmg>0) this._dmgPopup('−'+(Math.round(dmg*10)/10).toString().replace('.',',')+' ❤', cx, cy-30); }catch(e){}
