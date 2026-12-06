@@ -319,9 +319,9 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
   document.addEventListener('touchend',function(e){const n=Date.now();if(n-lastTap<300)e.preventDefault();lastTap=n;},{passive:false});
   document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
   </script>
-<script src="lang.js?v=929"></script>
-<script src="rewardchests.js?v=929"></script>
-<script src="personality.js?v=929"></script>
+<script src="lang.js?v=933"></script>
+<script src="rewardchests.js?v=933"></script>
+<script src="personality.js?v=933"></script>
 </head>
 <body>
 <script>
@@ -642,51 +642,51 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="zgfx.js?v=929"></script>
+<script src="zgfx.js?v=933"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="firebase-state.js?v=929"></script>
-<script src="sanction.js?v=929"></script>
-<script src="zevents.js?v=929"></script>
-<script src="znet.js?v=929"></script>
-<script src="zbases.js?v=929"></script>
-<script src="charheads.js?v=929"></script>
-<script src="zmensch.js?v=929"></script>
-<script src="zfindchest.js?v=929"></script>
-<script src="zambience.js?v=929"></script>
-<script src="znight.js?v=929"></script>
-<script src="zstarter.js?v=929"></script>
-<script src="zcine.js?v=929"></script>
-<script src="zworld.js?v=929"></script>
-<script src="zlang2.js?v=929"></script>
-<script src="ztutlang.js?v=929"></script>
-<script src="zstation.js?v=929"></script>
-<script src="zmountain.js?v=929"></script>
-<script src="zfx.js?v=929"></script>
-<script src="zextra.js?v=929"></script>
-<script src="zreb6.js?v=929"></script>
-<script src="zbots.js?v=929"></script>
-<script src="zlegend.js?v=929"></script>
-<script src="ztutplus.js?v=929"></script>
-<script src="zlift.js?v=929"></script>
-<script src="zfun.js?v=929"></script>
-<script src="zguide.js?v=929"></script>
-<script src="zrules.js?v=929"></script>
-<script src="zsafe.js?v=929"></script>
-<script src="zrebguard.js?v=929"></script>
-<script src="zinbox.js?v=929"></script>
-<script src="zrebcine.js?v=929"></script>
-<script src="zpass.js?v=929"></script>
-<script src="znotify.js?v=929"></script>
-<script src="zdetective.js?v=929"></script>
-<script src="zpirate.js?v=929"></script>
-<script src="zpark.js?v=929"></script>
-<script src="zmenu.js?v=929"></script>
-<script src="zdevice.js?v=929"></script>
-<script src="zmusic.js?v=929"></script>
-<script src="zskill.js?v=929"></script>
-<script src="worlds.js?v=929"></script>
+<script src="firebase-state.js?v=933"></script>
+<script src="sanction.js?v=933"></script>
+<script src="zevents.js?v=933"></script>
+<script src="znet.js?v=933"></script>
+<script src="zbases.js?v=933"></script>
+<script src="charheads.js?v=933"></script>
+<script src="zmensch.js?v=933"></script>
+<script src="zfindchest.js?v=933"></script>
+<script src="zambience.js?v=933"></script>
+<script src="znight.js?v=933"></script>
+<script src="zstarter.js?v=933"></script>
+<script src="zcine.js?v=933"></script>
+<script src="zworld.js?v=933"></script>
+<script src="zlang2.js?v=933"></script>
+<script src="ztutlang.js?v=933"></script>
+<script src="zstation.js?v=933"></script>
+<script src="zmountain.js?v=933"></script>
+<script src="zfx.js?v=933"></script>
+<script src="zextra.js?v=933"></script>
+<script src="zreb6.js?v=933"></script>
+<script src="zbots.js?v=933"></script>
+<script src="zlegend.js?v=933"></script>
+<script src="ztutplus.js?v=933"></script>
+<script src="zlift.js?v=933"></script>
+<script src="zfun.js?v=933"></script>
+<script src="zguide.js?v=933"></script>
+<script src="zrules.js?v=933"></script>
+<script src="zsafe.js?v=933"></script>
+<script src="zrebguard.js?v=933"></script>
+<script src="zinbox.js?v=933"></script>
+<script src="zrebcine.js?v=933"></script>
+<script src="zpass.js?v=933"></script>
+<script src="znotify.js?v=933"></script>
+<script src="zdetective.js?v=933"></script>
+<script src="zpirate.js?v=933"></script>
+<script src="zpark.js?v=933"></script>
+<script src="zmenu.js?v=933"></script>
+<script src="zdevice.js?v=933"></script>
+<script src="zmusic.js?v=933"></script>
+<script src="zskill.js?v=933"></script>
+<script src="worlds.js?v=933"></script>
 <script>
 // ═══ CONSOLE CAPTURE ═══
 (function(){
@@ -4004,11 +4004,12 @@ const ZG={
       try{ this._listenSlapFx(); }catch(e){}
       const myKey=$rtdbKey(ZS.player);
       const ref=_rtdb.ref('zoo_slaps/'+myKey);
-      const startTime=Date.now();
+      /* v933: nicht mehr mit der Uhrzeit vergleichen (Geräte-Uhren gehen verschieden → Slaps wurden still verworfen). Stattdessen: den ersten Snapshot (alter Stand) überspringen. */
+      let _first=true;
       ref.on('value', snap=>{
         const d=snap.val();
+        if(_first){ _first=false; if(d&&d.at) this._lastHandledSlapAt=d.at; return; }
         if(!d) return;
-        if(d.at<startTime) return; // ignore whatever was already sitting there when we started listening
         if(this._lastHandledSlapAt===d.at) return; // already handled this exact one
         this._lastHandledSlapAt=d.at;
         this._applyReceivedSlap(d);
@@ -4023,9 +4024,9 @@ const ZG={
     try{
       if(typeof _rtdb==='undefined'||!_rtdb||!State._useCloud()) return;
       this._slapFxListening=true;
-      const startTime=Date.now();
+      let _fFirst=true;
       _rtdb.ref('zoo_slapfx').on('value',snap=>{
-        const d=snap.val(); if(!d||!d.at||d.at<startTime) return;
+        const d=snap.val(); if(_fFirst){ _fFirst=false; if(d&&d.at) this._lastFxAt=d.at; return; } if(!d||!d.at) return;
         if(this._lastFxAt===d.at) return; this._lastFxAt=d.at;
         try{ this._playSlapFx(d); }catch(e){ console.log('[SlapFx-debug] Fehler: '+e.message); }
       });
@@ -7217,7 +7218,11 @@ const ZG={
     if(!meshes.length){ ZP.toast('🥊 Niemand in der Nähe!',1200); return; }
     if(!this._slapRaycaster) this._slapRaycaster = new THREE.Raycaster();
     this._slapRaycaster.setFromCamera(ndc, this.cam);
-    const hits = this._slapRaycaster.intersectObjects(meshes, true);
+    let hits = this._slapRaycaster.intersectObjects(meshes, true);
+    /* v933: Zielhilfe – knapp daneben (Finger/Maus) trifft trotzdem die nächste Figur nahe der Tipp-Stelle */
+    if(!hits.length){ try{ let best=null, bd=1e9; const lim=Math.max(70,Math.min(window.innerWidth,window.innerHeight)*0.14);
+        meshes.forEach(m=>{ const v=new THREE.Vector3(m.position.x,m.position.y+1.1,m.position.z).project(this.cam); if(v.z>1||v.z<-1) return; const sx=(v.x+1)/2*window.innerWidth, sy=(1-v.y)/2*window.innerHeight; const dpx=Math.hypot(sx-cx,sy-cy); const wd=this.cam.position.distanceTo(m.position); if(dpx<lim&&dpx<bd&&(sl.isGun||wd<=range)){ bd=dpx; best={m,wd}; } });
+        if(best) hits=[{object:best.m,distance:best.wd,point:new THREE.Vector3(best.m.position.x,best.m.position.y+.9,best.m.position.z)}]; }catch(e){} }
     if(!hits.length){ ZP.toast('❗ Daneben — zielgenau aufs Männchen klicken/tippen!',1400); return; }
     let obj = hits[0].object;
     while(obj && !meshes.includes(obj)) obj = obj.parent;
