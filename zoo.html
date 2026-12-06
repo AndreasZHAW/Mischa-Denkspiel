@@ -319,9 +319,9 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
   document.addEventListener('touchend',function(e){const n=Date.now();if(n-lastTap<300)e.preventDefault();lastTap=n;},{passive:false});
   document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
   </script>
-<script src="lang.js?v=936"></script>
-<script src="rewardchests.js?v=936"></script>
-<script src="personality.js?v=936"></script>
+<script src="lang.js?v=939"></script>
+<script src="rewardchests.js?v=939"></script>
+<script src="personality.js?v=939"></script>
 </head>
 <body>
 <script>
@@ -408,6 +408,7 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
 <div class="hb" id="hb-world-editor" onclick="ZWorld.toggle()" style="display:none"><div class="hbb" style="background:rgba(155,89,182,.9)">🌍</div><div class="hbl">Welt-Bauer</div></div>
 <div class="hb" id="hb-tester-panel" onclick="TesterPanel.open()" style="display:none"><div class="hbb" style="background:rgba(52,120,246,.85)">🧪</div><div class="hbl">Tester</div></div>
 <div class="hb" id="hb-group-join" onclick="GroupNotify.open()"><div class="hbb" style="background:rgba(255,111,97,.85)">👥</div><div class="hbl">Gruppe</div></div>
+<div class="hb" id="hb-bridge" onclick="ZBridge.open()"><div class="hbb" style="background:rgba(205,133,63,.9)">🌉</div><div class="hbl">Brücke (2)</div></div>
 <div class="hb" onclick="ZG.goToMarket()"><div class="hbb" style="background:rgba(46,204,113,.8)">🏪</div><div class="hbl">Marktplatz</div></div>
 <div class="hb" id="hb-shop" onclick="ZP.open('shop')"><div class="hbb" style="background:rgba(155,89,182,.8)">🛒</div><div class="hbl" data-i18n="zoo.shop">Shop</div></div>
 <div class="hb" id="hb-tipp" onclick="ZTipp.open()"><div class="hbb" style="background:rgba(214,40,40,.85)">⚽</div><div class="hbl">Tippspiel</div></div>
@@ -642,51 +643,51 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="zgfx.js?v=936"></script>
+<script src="zgfx.js?v=939"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="firebase-state.js?v=936"></script>
-<script src="sanction.js?v=936"></script>
-<script src="zevents.js?v=936"></script>
-<script src="znet.js?v=936"></script>
-<script src="zbases.js?v=936"></script>
-<script src="charheads.js?v=936"></script>
-<script src="zmensch.js?v=936"></script>
-<script src="zfindchest.js?v=936"></script>
-<script src="zambience.js?v=936"></script>
-<script src="znight.js?v=936"></script>
-<script src="zstarter.js?v=936"></script>
-<script src="zcine.js?v=936"></script>
-<script src="zworld.js?v=936"></script>
-<script src="zlang2.js?v=936"></script>
-<script src="ztutlang.js?v=936"></script>
-<script src="zstation.js?v=936"></script>
-<script src="zmountain.js?v=936"></script>
-<script src="zfx.js?v=936"></script>
-<script src="zextra.js?v=936"></script>
-<script src="zreb6.js?v=936"></script>
-<script src="zbots.js?v=936"></script>
-<script src="zlegend.js?v=936"></script>
-<script src="ztutplus.js?v=936"></script>
-<script src="zlift.js?v=936"></script>
-<script src="zfun.js?v=936"></script>
-<script src="zguide.js?v=936"></script>
-<script src="zrules.js?v=936"></script>
-<script src="zsafe.js?v=936"></script>
-<script src="zrebguard.js?v=936"></script>
-<script src="zinbox.js?v=936"></script>
-<script src="zrebcine.js?v=936"></script>
-<script src="zpass.js?v=936"></script>
-<script src="znotify.js?v=936"></script>
-<script src="zdetective.js?v=936"></script>
-<script src="zpirate.js?v=936"></script>
-<script src="zpark.js?v=936"></script>
-<script src="zmenu.js?v=936"></script>
-<script src="zdevice.js?v=936"></script>
-<script src="zmusic.js?v=936"></script>
-<script src="zskill.js?v=936"></script>
-<script src="worlds.js?v=936"></script>
+<script src="firebase-state.js?v=939"></script>
+<script src="sanction.js?v=939"></script>
+<script src="zevents.js?v=939"></script>
+<script src="znet.js?v=939"></script>
+<script src="zbases.js?v=939"></script>
+<script src="charheads.js?v=939"></script>
+<script src="zmensch.js?v=939"></script>
+<script src="zfindchest.js?v=939"></script>
+<script src="zambience.js?v=939"></script>
+<script src="znight.js?v=939"></script>
+<script src="zstarter.js?v=939"></script>
+<script src="zcine.js?v=939"></script>
+<script src="zworld.js?v=939"></script>
+<script src="zlang2.js?v=939"></script>
+<script src="ztutlang.js?v=939"></script>
+<script src="zstation.js?v=939"></script>
+<script src="zmountain.js?v=939"></script>
+<script src="zfx.js?v=939"></script>
+<script src="zextra.js?v=939"></script>
+<script src="zreb6.js?v=939"></script>
+<script src="zbots.js?v=939"></script>
+<script src="zlegend.js?v=939"></script>
+<script src="ztutplus.js?v=939"></script>
+<script src="zlift.js?v=939"></script>
+<script src="zfun.js?v=939"></script>
+<script src="zguide.js?v=939"></script>
+<script src="zrules.js?v=939"></script>
+<script src="zsafe.js?v=939"></script>
+<script src="zrebguard.js?v=939"></script>
+<script src="zinbox.js?v=939"></script>
+<script src="zrebcine.js?v=939"></script>
+<script src="zpass.js?v=939"></script>
+<script src="znotify.js?v=939"></script>
+<script src="zdetective.js?v=939"></script>
+<script src="zpirate.js?v=939"></script>
+<script src="zpark.js?v=939"></script>
+<script src="zmenu.js?v=939"></script>
+<script src="zdevice.js?v=939"></script>
+<script src="zmusic.js?v=939"></script>
+<script src="zskill.js?v=939"></script>
+<script src="worlds.js?v=939"></script>
 <script>
 // ═══ CONSOLE CAPTURE ═══
 (function(){
@@ -8172,7 +8173,13 @@ const ZG={
   // changing fields is to simply read them less often, hence splitting
   // them into their own path from the tiny, fast-changing one.
   COLD_READ_GAP_MS: 20000,
+  /* v937: Re-Entrancy-Schutz – bei langsamem Netz (Lese-Timeout 3 s) liefen sonst alle 100 ms neue Sync-Zyklen parallel (Stau → Ruckler) */
   async _syncMP(){
+    const _n=Date.now(); if(this._mpBusy && _n-(this._mpBusyAt||0)<4000) return;
+    this._mpBusy=true; this._mpBusyAt=_n;
+    try{ return await this._syncMP0(); } finally{ this._mpBusy=false; }
+  },
+  async _syncMP0(){
     if(ZS.isPrivate||!ZS.player||!ZS.zoo)return; // ZS.zoo ist beim Laden kurz null (Fehler luckLv/z is null)
     const now=Date.now();
     if(!this._sessionStart) this._sessionStart=now;
@@ -8347,7 +8354,10 @@ const ZG={
       this.otherPl=others;
       try{ if(window.ZBots&&ZBots.setReal){ const _rs=new Set(); Object.keys(hotAll).forEach(k=>{ const h=hotAll[k]; if(h&&now-(h.t||0)<60000&&typeof h.slotIdx==='number') _rs.add(h.slotIdx); }); if(typeof ZS.mySlot==='number') _rs.add(ZS.mySlot); ZBots.setReal(_rs); } }catch(e){}
       this._updOthers(others);
-      try{ this._renderOtherEnclosures(Object.assign({},others,(window.ZBots&&ZBots.encMap&&ZBots.encMap())||{})); }catch(e){}
+      try{ /* v937: Gehege anderer Spieler nur neu abgleichen, wenn sich etwas geändert hat (sonst bei jedem 100-ms-Zyklus für alle Spieler) */
+        const _all=Object.assign({},others,(window.ZBots&&ZBots.encMap&&ZBots.encMap())||{});
+        const _sg=Object.keys(_all).map(k=>{ const o=_all[k]||{}; return k+'|'+o.slotIdx+'|'+o.color+'|'+(Array.isArray(o.enc)?o.enc.map(e=>e&&e.animal?e.animal.id:'-').join(','):''); }).join(';');
+        if(_sg!==this._encSig || Date.now()-(this._encSigAt||0)>5000){ this._encSig=_sg; this._encSigAt=Date.now(); this._renderOtherEnclosures(_all); } }catch(e){}
       this._updSyncBadge();
       // ── TRAFFIC-DIAGNOSE: alle paar Sekunden einen Schnappschuss der
       // eigenen Sync-Metriken nach Firebase schreiben, damit diagnose.html
