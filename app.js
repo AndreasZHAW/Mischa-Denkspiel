@@ -235,7 +235,7 @@ const GameLog = {
 };
 window.GameLog = GameLog;
 
-const APP_VERSION = 'v940';
+const APP_VERSION = 'v943';
 /**
  * app.js v3 — Mischa Denkspiel
  * - Async/await für Firebase

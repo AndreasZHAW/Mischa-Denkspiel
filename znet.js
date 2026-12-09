@@ -43,7 +43,37 @@
       Z._patched=true; return true;
     }catch(e){ return false; }
   }
-  var tries=0, iv=setInterval(function(){ if(patch()||++tries>60) clearInterval(iv); },500);
+  // ── Firestore zählen (v941): Lesen = pro gelieferter Dokument-Zeile, Schreiben = pro Aufruf; je Sammlung ──
+  Z.fsRd={}; Z.fsWr={}; Z.fsRT=0; Z.fsWT=0;
+  function fsName(o){ try{ var p=o.path; if(!p&&o._query&&o._query.path&&o._query.path.canonicalString) p=o._query.path.canonicalString(); if(!p&&o._delegate&&o._delegate._query&&o._delegate._query.path) p=o._delegate._query.path.canonicalString(); return String(p||'?').split('/')[0]; }catch(e){ return '?'; } }
+  function fsR(o,n){ try{ var k=fsName(o); Z.fsRd[k]=(Z.fsRd[k]||0)+n; Z.fsRT+=n; }catch(e){} }
+  function fsW(o,n){ try{ var k=fsName(o); Z.fsWr[k]=(Z.fsWr[k]||0)+n; Z.fsWT+=n; }catch(e){} }
+  function patchFs(){
+    try{
+      if(Z._fsP||typeof firebase==='undefined'||!firebase.firestore||!firebase.firestore.Query||!firebase.firestore.DocumentReference) return false;
+      var Q=firebase.firestore.Query.prototype, D=firebase.firestore.DocumentReference.prototype, C=firebase.firestore.CollectionReference&&firebase.firestore.CollectionReference.prototype;
+      var sz=function(sn){ try{ return sn&&typeof sn.size==='number'?Math.max(1,sn.size):1; }catch(e){ return 1; } };
+      [[Q,true],[D,false]].forEach(function(pr){ var P=pr[0], isQ=pr[1];
+        var oG=P.get; if(oG) P.get=function(){ var self=this, p=oG.apply(this,arguments); try{ if(p&&p.then) p.then(function(sn){ fsR(self,isQ?sz(sn):1); }).catch(function(){}); }catch(e){} return p; };
+        var oS=P.onSnapshot; if(oS) P.onSnapshot=function(){ var self=this, a=Array.prototype.slice.call(arguments), i=-1;
+          for(var k=0;k<a.length;k++){ if(typeof a[k]==='function'){ i=k; break; } if(a[k]&&typeof a[k]==='object'&&typeof a[k].next==='function'){ i=-2; break; } }
+          var wrap=function(cb){ return function(sn){ try{ var n=1; if(isQ){ n=(sn&&sn.docChanges)?sn.docChanges().length:sz(sn); } fsR(self,n); }catch(e){} return cb.apply(this,arguments); }; };
+          if(i>=0) a[i]=wrap(a[i]); else if(i===-2){ for(var k2=0;k2<a.length;k2++){ if(a[k2]&&typeof a[k2]==='object'&&typeof a[k2].next==='function'){ var ob=a[k2], nx=ob.next.bind(ob); a[k2]={next:wrap(nx),error:ob.error&&ob.error.bind(ob)}; } } }
+          return oS.apply(this,a); };
+      });
+      ['set','update','delete'].forEach(function(m){ var o=D[m]; if(o) D[m]=function(){ fsW(this,1); return o.apply(this,arguments); }; });
+      if(C&&C.add){ var oA=C.add; C.add=function(){ fsW(this,1); return oA.apply(this,arguments); }; }
+      Z._fsP=true; return true;
+    }catch(e){ return false; }
+  }
+  var tries=0, iv=setInterval(function(){ var a=patch(), b=patchFs(); if((a&&b)||++tries>60) clearInterval(iv); },500);
+  // ── Tages-Summe pro Gerät (bleibt im Browser, auch über Neustarts) ──
+  function dayKey(){ return new Date().toISOString().slice(0,10); }
+  Z.day=function(){ try{ var d=JSON.parse(localStorage.getItem('zn_day')||'null'); if(!d||d.d!==dayKey()) d={d:dayKey(),inB:0,outB:0,fsR:0,fsW:0,min:0}; return d; }catch(e){ return {d:dayKey(),inB:0,outB:0,fsR:0,fsW:0,min:0}; } };
+  Z._last={inB:0,outB:0,fsR:0,fsW:0,t:Date.now()};
+  Z.dayAdd=function(){ try{ var inT=0,outT=0; Object.keys(Z.inn).forEach(function(k){inT+=Z.inn[k];}); Object.keys(Z.out).forEach(function(k){outT+=Z.out[k];});
+    var d=Z.day(), L=Z._last, now=Date.now(); d.inB+=inT-L.inB; d.outB+=outT-L.outB; d.fsR+=Z.fsRT-L.fsR; d.fsW+=Z.fsWT-L.fsW; d.min+=(now-L.t)/60000;
+    Z._last={inB:inT,outB:outT,fsR:Z.fsRT,fsW:Z.fsWT,t:now}; localStorage.setItem('zn_day',JSON.stringify(d)); return d; }catch(e){ return Z.day(); } };
   // ── Frame-Zeiten ──
   function frame(ts){
     var f=Z.fr;
@@ -103,6 +133,12 @@
         +'↓'+s.inKB+'KB ('+s.inKBmin+'/min) ↑'+s.outKB+'KB ('+s.outKBmin+'/min) · Top↓ '+s.topIn+' · Top↑ '+s.topOut
         +' · Spieler live '+s.live+' (min '+s.minLive+'/max '+s.maxLive+') stale '+s.stale+(s.mem!=null?' · Heap '+s.mem+'MB':'')+' · Firestore-Writes: '+Z.fsW+' · Ruckler-Ursachen: '+(s.spk||'–')
         +' · Bots: '+(function(){ try{ return window.ZBots&&ZBots.status?ZBots.status():'–'; }catch(e){ return '–'; } })()+' · Grafik: '+(function(){ try{ return window.ZLook&&ZLook.info?ZLook.info():'–'; }catch(e){ return '–'; } })();
+      var dd=Z.dayAdd(), mb=function(b){ return (b/1048576).toFixed(2); }, topF=function(m){ return Object.keys(m).sort(function(a,b){return m[b]-m[a];}).slice(0,4).map(function(k){return k+'='+m[k];}).join(' ')||'–'; };
+      var perH=s.inKBmin*60/1024; // MB pro Stunde, wenn es so weiterläuft
+      var tline='[Traffic-debug] Realtime-DB ↓'+(s.inKBmin)+' KB/min (≈'+perH.toFixed(1)+' MB/Std.) ↑'+(s.outKBmin)+' KB/min · Firestore seit Start: Lesen '+Z.fsRT+' ['+topF(Z.fsRd)+'] Schreiben '+Z.fsWT+' ['+topF(Z.fsWr)+']'
+        +' · HEUTE auf diesem Gerät ('+Math.round(dd.min)+' Min. offen): Realtime ↓'+mb(dd.inB)+' MB ↑'+mb(dd.outB)+' MB · Firestore Lesen '+dd.fsR+' / Schreiben '+dd.fsW+' (Vergleich: Firebase-Konsole → Nutzung; die Konsole zählt ALLE Geräte zusammen)';
+      s.fsR=Z.fsRT; s.fsW=Z.fsWT; s.fsTopR=topF(Z.fsRd); s.dayInMB=+mb(dd.inB); s.dayFsR=dd.fsR; s.dayFsW=dd.fsW;
+      if(!Z._tl||Date.now()-Z._tl>=120000){ Z._tl=Date.now(); console.log(tline); }
       if(s.long>0||s.vlong>0||s.inKBmin>400) console.warn(line); else console.log(line);
       if(typeof _rtdb!=='undefined'&&_rtdb&&typeof State!=='undefined'&&State._useCloud&&State._useCloud()){
         var id=(window.getDeviceId&&window.getDeviceId())||'dev';

@@ -20,7 +20,8 @@
   const flush=p=>{ p.geometry.attributes.position.needsUpdate=true; };
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const pond=(r,col)=>{ const m=mk(new THREE.CylinderGeometry(r,r,.14,20),col||0x3aa0ff); m.position.y=.08; return m; };
-  const add=(id,n,ic,grp,fn)=>{ LIVE[id]={id,n,ic,build:fn}; let g=LCAT.find(x=>x.g===grp); if(!g){ g={g:grp,items:[]}; LCAT.push(g); } g.items.push({t:id,n,ic,k:'L'}); };
+  const NOANI=/^w_(butterflies|birds|bunny|ducks|fishpond|cat|dog|chickens|trampoline)$/; // v941: reine Deko-Tiere ohne Nutzen – nicht mehr bauen/anbieten
+  const add=(id,n,ic,grp,fn)=>{ if(NOANI.test(id)) return; LIVE[id]={id,n,ic,build:fn}; let g=LCAT.find(x=>x.g===grp); if(!g){ g={g:grp,items:[]}; LCAT.push(g); } g.items.push({t:id,n,ic,k:'L'}); };
   const GRP_A='🦋 Lebendig: Tiere', GRP_B='✨ Lebendig: Effekte', GRP_C='🎡 Lebendig: Bauten';
 
   // ── Tiere ──
@@ -117,6 +118,7 @@
     },
     _ensureGrp(){ if(W.grp||typeof ZG==='undefined'||!ZG.scene) return !!W.grp; W.grp=new THREE.Group(); ZG.scene.add(W.grp); return true; },
     _build(v){
+      if(NOANI.test(String(v.t||''))) return null;
       let node=null; const L=LIVE[v.t];
       if(L){ node=L.build(); }
       else { node=ZB().buildObj([v.t,0,0,0,1,v.c||null],'__world',0); }
@@ -2007,9 +2009,9 @@
       const sh=new THREE.Mesh(new THREE.PlaneGeometry(s*.55,s*.4),new THREE.MeshBasicMaterial({map:shTex,transparent:true,opacity:.22,depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.position.set(x,.07,z); g.add(sh); L.clouds.push({sp,sh,v:1.5+rng()*2.5,s}); }
     // Schmetterlinge
     L.bf=[]; const wingM=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});
-    for(let i=0;i<(lite?9:16);i++){ const c=[0xff9800,0xff5c8a,0xffe14d,0x6ec6ff,0xc792ea][i%5]; const b=new THREE.Group(); const w1=new THREE.Mesh(new THREE.PlaneGeometry(.38,.3),wingM(c)), w2=new THREE.Mesh(new THREE.PlaneGeometry(.38,.3),wingM(c)); w1.geometry.translate(-.19,0,0); w2.geometry.translate(.19,0,0); b.add(w1,w2); const hx=(rng()-.5)*340, hz=(rng()-.5)*340; L.bf.push({g:b,w1,w2,hx,hz,ph:rng()*20,sp:.4+rng()*.5}); g.add(b); }
+    for(let i=0;i<0;/*v941: Schmetterlinge entfernt (lenken ab)*/i++){ const c=[0xff9800,0xff5c8a,0xffe14d,0x6ec6ff,0xc792ea][i%5]; const b=new THREE.Group(); const w1=new THREE.Mesh(new THREE.PlaneGeometry(.38,.3),wingM(c)), w2=new THREE.Mesh(new THREE.PlaneGeometry(.38,.3),wingM(c)); w1.geometry.translate(-.19,0,0); w2.geometry.translate(.19,0,0); b.add(w1,w2); const hx=(rng()-.5)*340, hz=(rng()-.5)*340; L.bf.push({g:b,w1,w2,hx,hz,ph:rng()*20,sp:.4+rng()*.5}); g.add(b); }
     // Vögel
-    L.birds=[]; for(let i=0;i<(lite?5:8);i++){ const b=new THREE.Group(); const m=new THREE.MeshBasicMaterial({color:[0x2b2b2b,0xf5f5f5,0x3b6fb5,0x8a5a2b][i%4],side:THREE.DoubleSide}); const body=new THREE.Mesh(new THREE.SphereGeometry(.28,6,5),m); body.scale.set(1,.8,1.6); b.add(body); const mk=sd=>{ const w=new THREE.Mesh(new THREE.PlaneGeometry(.9,.35),m); w.geometry.translate(sd*.45,0,0); b.add(w); return w; }; L.birds.push({g:b,wl:mk(-1),wr:mk(1),cx:(rng()-.5)*260,cz:(rng()-.5)*260,R:14+rng()*24,y:14+rng()*16,sp:(rng()<.5?-1:1)*(.16+rng()*.14),ph:rng()*6.3}); g.add(b); }
+    L.birds=[]; for(let i=0;i<0;/*v941: Vögel entfernt*/i++){ const b=new THREE.Group(); const m=new THREE.MeshBasicMaterial({color:[0x2b2b2b,0xf5f5f5,0x3b6fb5,0x8a5a2b][i%4],side:THREE.DoubleSide}); const body=new THREE.Mesh(new THREE.SphereGeometry(.28,6,5),m); body.scale.set(1,.8,1.6); b.add(body); const mk=sd=>{ const w=new THREE.Mesh(new THREE.PlaneGeometry(.9,.35),m); w.geometry.translate(sd*.45,0,0); b.add(w); return w; }; L.birds.push({g:b,wl:mk(-1),wr:mk(1),cx:(rng()-.5)*260,cz:(rng()-.5)*260,R:14+rng()*24,y:14+rng()*16,sp:(rng()<.5?-1:1)*(.16+rng()*.14),ph:rng()*6.3}); g.add(b); }
     // Glühen (Bloom-Ersatz): Sonne, Weihnachtsbäume
     try{ if(ZG._sunMesh){ const h=halo(0xfff0a0,70,.5); ZG._sunMesh.add(h); } }catch(e){}
     try{ (ZG._worldTreePositions||[]).forEach(p=>{ const h=halo(0xffe680,9,.7); h.position.set(p.x+5.2,25.6,p.z); g.add(h); L._pulse=L._pulse||[]; L._pulse.push(h); }); }catch(e){}

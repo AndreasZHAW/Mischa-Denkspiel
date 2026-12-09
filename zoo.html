@@ -319,9 +319,9 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
   document.addEventListener('touchend',function(e){const n=Date.now();if(n-lastTap<300)e.preventDefault();lastTap=n;},{passive:false});
   document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
   </script>
-<script src="lang.js?v=940"></script>
-<script src="rewardchests.js?v=940"></script>
-<script src="personality.js?v=940"></script>
+<script src="lang.js?v=943"></script>
+<script src="rewardchests.js?v=943"></script>
+<script src="personality.js?v=943"></script>
 </head>
 <body>
 <script>
@@ -408,7 +408,7 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
 <div class="hb" id="hb-world-editor" onclick="ZWorld.toggle()" style="display:none"><div class="hbb" style="background:rgba(155,89,182,.9)">🌍</div><div class="hbl">Welt-Bauer</div></div>
 <div class="hb" id="hb-tester-panel" onclick="TesterPanel.open()" style="display:none"><div class="hbb" style="background:rgba(52,120,246,.85)">🧪</div><div class="hbl">Tester</div></div>
 <div class="hb" id="hb-group-join" onclick="GroupNotify.open()"><div class="hbb" style="background:rgba(255,111,97,.85)">👥</div><div class="hbl">Gruppe</div></div>
-<div class="hb" id="hb-bridge" onclick="ZBridge.open()"><div class="hbb" style="background:rgba(205,133,63,.9)">🌉</div><div class="hbl">Brücke (2)</div></div>
+<div class="hb" id="hb-chess" onclick="ZChess.open()"><div class="hbb" style="background:rgba(60,60,70,.92)">♟️</div><div class="hbl">Schach</div></div>
 <div class="hb" onclick="ZG.goToMarket()"><div class="hbb" style="background:rgba(46,204,113,.8)">🏪</div><div class="hbl">Marktplatz</div></div>
 <div class="hb" id="hb-shop" onclick="ZP.open('shop')"><div class="hbb" style="background:rgba(155,89,182,.8)">🛒</div><div class="hbl" data-i18n="zoo.shop">Shop</div></div>
 <div class="hb" id="hb-tipp" onclick="ZTipp.open()"><div class="hbb" style="background:rgba(214,40,40,.85)">⚽</div><div class="hbl">Tippspiel</div></div>
@@ -643,51 +643,51 @@ body.zph #tut-overlay .tut-big{position:fixed !important;top:50% !important;left
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="zgfx.js?v=940"></script>
+<script src="zgfx.js?v=943"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="firebase-state.js?v=940"></script>
-<script src="sanction.js?v=940"></script>
-<script src="zevents.js?v=940"></script>
-<script src="znet.js?v=940"></script>
-<script src="zbases.js?v=940"></script>
-<script src="charheads.js?v=940"></script>
-<script src="zmensch.js?v=940"></script>
-<script src="zfindchest.js?v=940"></script>
-<script src="zambience.js?v=940"></script>
-<script src="znight.js?v=940"></script>
-<script src="zstarter.js?v=940"></script>
-<script src="zcine.js?v=940"></script>
-<script src="zworld.js?v=940"></script>
-<script src="zlang2.js?v=940"></script>
-<script src="ztutlang.js?v=940"></script>
-<script src="zstation.js?v=940"></script>
-<script src="zmountain.js?v=940"></script>
-<script src="zfx.js?v=940"></script>
-<script src="zextra.js?v=940"></script>
-<script src="zreb6.js?v=940"></script>
-<script src="zbots.js?v=940"></script>
-<script src="zlegend.js?v=940"></script>
-<script src="ztutplus.js?v=940"></script>
-<script src="zlift.js?v=940"></script>
-<script src="zfun.js?v=940"></script>
-<script src="zguide.js?v=940"></script>
-<script src="zrules.js?v=940"></script>
-<script src="zsafe.js?v=940"></script>
-<script src="zrebguard.js?v=940"></script>
-<script src="zinbox.js?v=940"></script>
-<script src="zrebcine.js?v=940"></script>
-<script src="zpass.js?v=940"></script>
-<script src="znotify.js?v=940"></script>
-<script src="zdetective.js?v=940"></script>
-<script src="zpirate.js?v=940"></script>
-<script src="zpark.js?v=940"></script>
-<script src="zmenu.js?v=940"></script>
-<script src="zdevice.js?v=940"></script>
-<script src="zmusic.js?v=940"></script>
-<script src="zskill.js?v=940"></script>
-<script src="worlds.js?v=940"></script>
+<script src="firebase-state.js?v=943"></script>
+<script src="sanction.js?v=943"></script>
+<script src="zevents.js?v=943"></script>
+<script src="znet.js?v=943"></script>
+<script src="zbases.js?v=943"></script>
+<script src="charheads.js?v=943"></script>
+<script src="zmensch.js?v=943"></script>
+<script src="zfindchest.js?v=943"></script>
+<script src="zambience.js?v=943"></script>
+<script src="znight.js?v=943"></script>
+<script src="zstarter.js?v=943"></script>
+<script src="zcine.js?v=943"></script>
+<script src="zworld.js?v=943"></script>
+<script src="zlang2.js?v=943"></script>
+<script src="ztutlang.js?v=943"></script>
+<script src="zstation.js?v=943"></script>
+<script src="zmountain.js?v=943"></script>
+<script src="zfx.js?v=943"></script>
+<script src="zextra.js?v=943"></script>
+<script src="zreb6.js?v=943"></script>
+<script src="zbots.js?v=943"></script>
+<script src="zlegend.js?v=943"></script>
+<script src="ztutplus.js?v=943"></script>
+<script src="zlift.js?v=943"></script>
+<script src="zfun.js?v=943"></script>
+<script src="zguide.js?v=943"></script>
+<script src="zrules.js?v=943"></script>
+<script src="zsafe.js?v=943"></script>
+<script src="zrebguard.js?v=943"></script>
+<script src="zinbox.js?v=943"></script>
+<script src="zrebcine.js?v=943"></script>
+<script src="zpass.js?v=943"></script>
+<script src="znotify.js?v=943"></script>
+<script src="zdetective.js?v=943"></script>
+<script src="zpirate.js?v=943"></script>
+<script src="zpark.js?v=943"></script>
+<script src="zmenu.js?v=943"></script>
+<script src="zdevice.js?v=943"></script>
+<script src="zmusic.js?v=943"></script>
+<script src="zskill.js?v=943"></script>
+<script src="worlds.js?v=943"></script>
 <script>
 // ═══ CONSOLE CAPTURE ═══
 (function(){
