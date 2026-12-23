@@ -295,7 +295,7 @@ try {
 <!-- ══ TAB: SICHERHEIT / ANMELDUNG ══ -->
 <div id="tab-auth" class="tab-content">
   <div class="box blue">
-    <h2>🔐 Sicherheit &amp; Anmeldung (v957)</h2>
+    <h2>🔐 Sicherheit &amp; Anmeldung</h2>
     <div style="font-size:.75rem;color:#999;margin-bottom:8px">
       Prüft Schritt für Schritt, ob die neue Firebase-Anmeldung funktioniert, und sagt dir bei jedem Fehler, was zu tun ist.
       Schreibt nur einen winzigen Test-Eintrag (<code>zoo_authdiag</code>) und löscht ihn gleich wieder.
@@ -1790,5 +1790,15 @@ runAll();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
   onerror="document.getElementById('three-out').textContent='❌ THREE.js CDN Fehler'"></script>
+<script>
+// Versions-Banner: sofort beim Öffnen laden (unabhängig vom Welt-1-Tab)
+(async function(){
+  var b=document.getElementById('ver-banner'); if(!b) return;
+  var a='?',z='?';
+  try{ var t=await (await fetch('app.js',{cache:'no-store'})).text(); var m=t.match(/APP_VERSION\s*=\s*['"]([^'"]+)['"]/); a=m?m[1]:'nicht gefunden'; window._liveAppVersion=a; }catch(e){ a='Fehler'; }
+  try{ var u=await (await fetch('zoo.html',{cache:'no-store'})).text(); var n=u.match(/<!--\s*ZOO\s*(v\d+)\s*-->/); z=n?n[1]:'?'; if(n) window._liveZooVersion=z; }catch(e){ z='Fehler'; }
+  b.textContent='📦 Spiel '+a+(z!=='?'?' · Zoo '+z:'');
+})();
+</script>
 </body>
 </html>
