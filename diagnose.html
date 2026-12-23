@@ -32,7 +32,7 @@ button.sec{background:#2a6;color:#fff}button.info{background:#2a6ab5;color:#fff}
 <script>
 try {
   firebase.initializeApp({
-    apiKey: "AIzaSyBECgS_DLTmLTXABeyFQ2rNKISFyf6jwlE",
+    apiKey: "AIzaSyCU-LNhHoQrcC2lTkl6f_HM1tPG032v3wY",
     authDomain: "mischa-denkspiel.firebaseapp.com",
     projectId: "mischa-denkspiel",
     storageBucket: "mischa-denkspiel.firebasestorage.app",
@@ -70,6 +70,7 @@ try {
   <div class="tab" onclick="switchTab('font')">📱 Schrift</div>
   <div class="tab" onclick="switchTab('layout')">📐 Layout</div>
   <div class="tab" onclick="switchTab('net')">🌐 Netzwerk</div>
+  <div class="tab" onclick="switchTab('auth')">🔐 Sicherheit / Anmeldung</div>
   <div class="tab" onclick="switchTab('all')" style="background:#F39C12;color:#000;font-weight:900">📋 Alles zusammen</div>
 </div>
 
@@ -291,6 +292,23 @@ try {
   </div>
 </div>
 
+<!-- ══ TAB: SICHERHEIT / ANMELDUNG ══ -->
+<div id="tab-auth" class="tab-content">
+  <div class="box blue">
+    <h2>🔐 Sicherheit &amp; Anmeldung (v957)</h2>
+    <div style="font-size:.75rem;color:#999;margin-bottom:8px">
+      Prüft Schritt für Schritt, ob die neue Firebase-Anmeldung funktioniert, und sagt dir bei jedem Fehler, was zu tun ist.
+      Schreibt nur einen winzigen Test-Eintrag (<code>zoo_authdiag</code>) und löscht ihn gleich wieder.
+    </div>
+    <div style="margin-bottom:6px">
+      <button onclick="runAuthDiag()" class="info">🔄 Prüfen</button>
+      <button onclick="copyAuthDiag()" class="sec">📋 Ergebnis kopieren</button>
+    </div>
+    <div id="auth-summary" style="font-size:.85rem;font-weight:800;margin-bottom:8px"></div>
+    <pre id="auth-out">⏳</pre>
+  </div>
+</div>
+
 <!-- ══ TAB: FONT ══ -->
 <div id="tab-font" class="tab-content">
   <div class="box blue">
@@ -507,6 +525,7 @@ function switchTab(id){
   if(id==='traffic'&&!_ran.traffic){_ran.traffic=true;runTrafficDiag();}
   if(id==='tests'){runTests();}
   if(id==='roam'&&!_ran.roam){_ran.roam=true;runRoam();}
+  if(id==='auth'&&!_ran.auth){_ran.auth=true;runAuthDiag();}
   if(id==='font'&&!_ran.font){_ran.font=true;runFont();}
   if(id==='layout'){runLayout();}
   if(id==='net'&&!_ran.net){_ran.net=true;runNet();}
@@ -1357,6 +1376,71 @@ async function cleanupOldRoaming(){
   }catch(e){ alert('❌ '+e.message); }
 }
 
+// ══ SICHERHEIT / ANMELDUNG ══
+function copyAuthDiag(){ try{ navigator.clipboard.writeText((document.getElementById('auth-summary').textContent||'')+'\n'+(document.getElementById('auth-out').textContent||'')); }catch(e){} }
+async function runAuthDiag(){
+  L('=== Sicherheits-Diagnose gestartet ===');
+  const out=document.getElementById('auth-out'), sum=document.getElementById('auth-summary'); if(!out) return;
+  const lines=[]; let firstBad=null;
+  const P=(ok,txt,fix)=>{ lines.push((ok===true?'✅ ':ok===false?'❌ ':'⚠️ ')+txt); if(ok!==true&&fix){ lines.push('   ➜ '+fix); if(ok===false&&!firstBad) firstBad=fix; } };
+  const KEY=(firebase.app().options||{}).apiKey||'';
+  const explain=(c,m)=>{ c=String(c||'').toLowerCase(); m=String(m||'').toLowerCase();
+    if(/api-key-expired|api key expired/.test(c+m)) return 'API-SCHLÜSSEL ABGELAUFEN: Firebase-Konsole → Zahnrad → Projekteinstellungen → Allgemein → „Deine Apps" → Web-App → Konfiguration: den neuen apiKey kopieren und mir schicken (ich trage ihn in firebase-state.js und diagnose.html ein). Alternativ in der Google Cloud Console → APIs & Dienste → Anmeldedaten den Schlüssel erneuern.';
+    if(/api-key-not-valid|invalid-api-key|api_key_invalid|api key not valid/.test(c+m)) return 'API-SCHLÜSSEL UNGÜLTIG: Der Schlüssel im Spielcode passt nicht zum Projekt. Neuen apiKey aus Projekteinstellungen → Deine Apps holen.';
+    if(/operation-not-allowed|operation_not_allowed/.test(c+m)) return 'Diese Anmeldemethode ist in der Konsole noch AUS: Authentication → Anmeldemethode → Anonym bzw. E-Mail/Passwort aktivieren.';
+    if(/admin-restricted/.test(c+m)) return 'Anonyme Anmeldung ist in der Konsole AUS (Authentication → Anmeldemethode → Anonym aktivieren).';
+    if(/referer|requests-from|blocked|app-not-authorized|unauthorized-domain/.test(c+m)) return 'Der API-Schlüssel ist auf bestimmte Webseiten beschränkt oder die Domain ist nicht freigegeben: Authentication → Einstellungen → Autorisierte Domains: andreaszhaw.github.io eintragen; und in der Google Cloud Console beim Schlüssel „Website-Einschränkung" prüfen.';
+    if(/network/.test(c+m)) return 'Netzwerkproblem – nochmal versuchen / anderes WLAN.';
+    if(/too-many|quota/.test(c+m)) return 'Zu viele Versuche – ein paar Minuten warten.';
+    return 'Unbekannter Fehler ('+c+'). Meldung bitte an mich weitergeben.'; };
+  // 1) SDK + Version
+  try{ P(typeof firebase.auth==='function', 'Firebase-Auth-Skript geladen'+(typeof firebase.auth==='function'?' (SDK '+firebase.SDK_VERSION+')':''), 'Das Skript firebase-auth-compat.js fehlt auf dieser Seite → alte Version im Cache? Hart neu laden (Strg+Shift+R).'); }catch(e){ P(false,'Auth-Skript: '+e.message); }
+  // 2) Config
+  P(true,'Projekt: '+((firebase.app().options||{}).projectId||'?')+' · apiKey: '+(KEY?KEY.slice(0,6)+'…'+KEY.slice(-4):'FEHLT')+' · authDomain: '+((firebase.app().options||{}).authDomain||'?'));
+  P(typeof ZAuth!=='undefined'?true:null, 'ZAuth-Modul (firebase-state.js v957) '+(typeof ZAuth!=='undefined'?'vorhanden':'auf dieser Seite nicht geladen (Diagnose-Seite lädt es nicht – normal)'));
+  // 3) API-Schlüssel direkt prüfen (ohne Nutzer anzulegen)
+  try{
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:'diagnose-test@mischa-spiel.de',continueUri:window.location.origin||'https://andreaszhaw.github.io'})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){ P(true,'API-Schlüssel ist gültig (Anmelde-Dienst antwortet)'); }
+    else { const m=(j.error&&(j.error.message||''))||('HTTP '+r.status); P(false,'API-Schlüssel-Test: '+m, explain(m,m)); }
+  }catch(e){ P(null,'API-Schlüssel-Test nicht möglich: '+e.message,'Netzwerk prüfen.'); }
+  // 4) Aktueller Nutzer / anonyme Anmeldung
+  let a=null; try{ a=firebase.auth(); }catch(e){}
+  if(a){
+    try{ await new Promise(r=>{ const u=a.onAuthStateChanged(()=>{ u(); r(); }); setTimeout(r,2500); }); }catch(e){}
+    if(!a.currentUser){
+      try{ await a.signInAnonymously(); P(true,'Anonyme Anmeldung: neu angelegt ✔'); }
+      catch(e){ P(false,'Anonyme Anmeldung FEHLGESCHLAGEN: '+(e.code||'')+' – '+(e.message||''), explain(e.code,e.message)); }
+    }
+    const u=a.currentUser;
+    if(u){ P(true,'Angemeldet als '+(u.isAnonymous?'anonymer Nutzer':'Konto '+(u.email||'?'))+' · UID '+u.uid); } else { P(false,'Kein angemeldeter Nutzer'); }
+    // 5) E-Mail/Passwort aktiv? (ein absichtlich falscher Versuch, ändert nichts am aktuellen Nutzer)
+    try{ await a.signInWithEmailAndPassword('diagnose-test@mischa-spiel.de','Mz1!diagnose-falsch'); P(null,'E-Mail/Passwort-Test: unerwartet erfolgreich'); }
+    catch(e){ const c=e.code||''; if(/user-not-found|wrong-password|invalid-credential|invalid-login/.test(c)) P(true,'E-Mail/Passwort-Anmeldung ist aktiviert ('+c+' = erwartet)'); else P(false,'E-Mail/Passwort-Test: '+c+' – '+(e.message||''), explain(c,e.message)); }
+  }
+  // 6) Realtime Database: lesen/schreiben/Admin-Liste
+  try{ const db=firebase.database(); const uid=a&&a.currentUser?a.currentUser.uid:'x';
+    try{ const s=await db.ref('zoo_admins').once('value'); const v=s.val(); P(true,'Realtime DB lesen (zoo_admins): ok · '+(v?Object.keys(v).length+' Admin-Eintrag/Einträge':'noch KEIN Admin eingetragen')); 
+      if(v){ P(v[uid]===true?true:null,'Dieses Gerät/Konto ist '+(v[uid]===true?'als Admin eingetragen':'NICHT in der Admin-Liste (UID oben kopieren und als zoo_admins/<UID> = true eintragen)')); } }
+    catch(e){ P(false,'Realtime DB lesen: '+e.message, /permission/i.test(e.message)?'Regeln verweigern das Lesen – prüfen, ob die neuen Regeln schon aktiv sind und die Anmeldung funktioniert.':'' ); }
+    try{ await db.ref('zoo_authdiag/'+Date.now()).set({t:Date.now()}); const sn=await db.ref('zoo_authdiag').once('value'); const o=sn.val()||{}; await Promise.all(Object.keys(o).map(k=>db.ref('zoo_authdiag/'+k).remove())); P(true,'Realtime DB schreiben + löschen (zoo_authdiag): ok'); }
+    catch(e){ P(false,'Realtime DB schreiben: '+e.message, /permission/i.test(e.message)?'Regeln verweigern das Schreiben (zoo_… sollte für angemeldete Nutzer erlaubt sein).':''); }
+  }catch(e){ P(false,'Realtime DB: '+e.message); }
+  // 7) Firestore + Passwort-Stand
+  try{ const fs=firebase.firestore(); const snap=await fs.collection('mischa_players').get(); let legacy=[],auth=0,none=0; snap.forEach(d=>{ const x=d.data()||{}; if(x.password!==undefined&&x.password!==null&&x.password!=='') legacy.push(d.id); else if(x.pwAuth) auth++; else none++; });
+    P(true,'Firestore lesen (mischa_players): ok · '+snap.size+' Spieler');
+    P(legacy.length===0?true:null,'Passwort-Stand: '+auth+' über Firebase geschützt · '+legacy.length+' noch Klartext'+(none?(' · '+none+' ohne Passwort'):'')+(legacy.length?' ('+legacy.slice(0,12).join(', ')+(legacy.length>12?' …':'')+')':''),legacy.length?'Diese Spieler werden beim nächsten Login mit ihrem eigenen Passwort automatisch umgestellt – das geht erst, wenn die anonyme Anmeldung funktioniert.':'');
+  }catch(e){ P(false,'Firestore lesen: '+e.message, /permission/i.test(e.message)?'Firestore-Regeln verweigern das Lesen.':''); }
+  // 8) Browser-Zustand
+  try{ P(null,'Neu-Lade-Sperre (zauth_rl): '+(sessionStorage.getItem('zauth_rl')||'nicht gesetzt')+' · lokale Passwort-Merker: '+Object.keys(JSON.parse(localStorage.getItem('mischa_pwv')||'{}')).length+' · gespeicherter Spieler: '+(localStorage.getItem('mischa_current_backup')||'–')); }catch(e){}
+  out.textContent=lines.join('\n');
+  const bad=lines.filter(x=>x.startsWith('❌ ')).length;
+  sum.textContent=bad? '❌ '+bad+' Problem(e) gefunden — wichtigster Schritt: '+(firstBad||'siehe unten') : '✅ Alles in Ordnung – die Anmeldung funktioniert.';
+  sum.style.color=bad?'#ff6b6b':'#2ecc71';
+  L('Sicherheits-Diagnose: '+bad+' Problem(e).');
+}
+
 // ══ SPEZIAL-GEGENSTÄNDE-DIAGNOSE ══
 async function runSpecials(){
   L('=== Spezial-Gegenstände-Diagnose gestartet ===');
@@ -1570,6 +1654,7 @@ async function runAllTabsReport(){
     ['Traffic-Diagnose', async()=>{await runTrafficDiag();}],
     ['Computerspieler-Status', async()=>{await runTests();}],
     ['Leistungs-Test-Berichte', async()=>{await loadPerfReports();}],
+    ['Sicherheit / Anmeldung', async()=>{await runAuthDiag();}],
     ['Roaming-Diagnose', async()=>{await runRoam();}],
     ['Spezial-Gegenstände', async()=>{await runSpecials();}],
     ['Schrift', async()=>{runFont();}],
@@ -1648,6 +1733,10 @@ async function runAllTabsReport(){
   sections.push('');
   sections.push('── LEISTUNGS-TEST-BERICHTE ──');
   sections.push((document.getElementById('perf-out')||{}).value||'(noch nicht geladen)');
+  sections.push('');
+  sections.push('── SICHERHEIT / ANMELDUNG ──');
+  sections.push(_grabText('auth-summary'));
+  sections.push(_grabText('auth-out'));
   sections.push('');
   sections.push('── ROAMING-DIAGNOSE — Zusammenfassung ──');
   sections.push(_grabText('roam-summary'));

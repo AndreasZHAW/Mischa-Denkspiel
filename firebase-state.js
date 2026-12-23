@@ -11,7 +11,7 @@
 // FIREBASE KONFIGURATION — hier deine eigenen Daten eintragen!
 // ============================================================
 const FIREBASE_CONFIG = {
-  apiKey:            "AIzaSyBECgS_DLTmLTXABeyFQ2rNKISFyf6jwlE",
+  apiKey:            "AIzaSyCU-LNhHoQrcC2lTkl6f_HM1tPG032v3wY",
   authDomain:        "mischa-denkspiel.firebaseapp.com",
   projectId:         "mischa-denkspiel",
   storageBucket:     "mischa-denkspiel.firebasestorage.app",
