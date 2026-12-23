@@ -28,6 +28,7 @@ button.sec{background:#2a6;color:#fff}button.info{background:#2a6ab5;color:#fff}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script>
 try {
   firebase.initializeApp({
@@ -39,6 +40,7 @@ try {
     appId: "1:272799969679:web:930490bc929b3b2747dbfa",
     databaseURL: "https://mischa-denkspiel-default-rtdb.europe-west1.firebasedatabase.app"
   });
+  try { const _a=firebase.auth(); _a.onAuthStateChanged(u=>{ if(!u) _a.signInAnonymously().then(()=>{ try{ if(!sessionStorage.getItem('zauth_rl')){ sessionStorage.setItem('zauth_rl','1'); location.reload(); } }catch(e){} }).catch(()=>{}); }); } catch(e) {}
   console.log('[Diagnose] Firebase initialisiert');
 } catch(e) { console.warn('[Diagnose] Firebase init Fehler:', e); }
 </script>

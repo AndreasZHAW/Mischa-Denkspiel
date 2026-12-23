@@ -235,7 +235,7 @@ const GameLog = {
 };
 window.GameLog = GameLog;
 
-const APP_VERSION = 'v952';
+const APP_VERSION = 'v957';
 /**
  * app.js v3 — Mischa Denkspiel
  * - Async/await für Firebase
@@ -1445,7 +1445,7 @@ const App = {
     // Admin password works as a master key for logging in as any named player,
     // on the live site or /test/ alike — handy when someone's own password is
     // unknown/forgotten. Uses the same password as the Zoo Admin Panel.
-    if (pw === ADMIN_PW) {
+    if (pw === ADMIN_PW && await (window.ZAuth ? ZAuth.masterOk() : Promise.resolve(true))) {
       try {
         let p = await Promise.race([ State.getPlayer(name), new Promise(r=>setTimeout(()=>r(null),5000)) ]);
         if (p) {

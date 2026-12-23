@@ -35,6 +35,96 @@ let _db = null;
 let _rtdb = null;
 let _firebaseReady = false;
 
+// ============================================================
+// ZAuth — Anmeldung bei Firebase (Sicherheits-Umbau, v957)
+//  1) Jedes Gerät meldet sich anonym an (Voraussetzung für Regeln "nur angemeldet").
+//  2) Admin-Rechte kommen von einer Liste in der Datenbank (zoo_admins/<uid>), nicht vom Browser.
+//  3) Spieler-Passwörter prüft Firebase selbst (E-Mail/Passwort mit Namens-Hash als E-Mail);
+//     das Klartext-Passwort verschwindet aus der Datenbank, sobald der Spieler sich einmal einloggt.
+//  Alles ist "fail-open": Geht Auth nicht (nicht aktiviert / offline), läuft das Spiel wie früher.
+// ============================================================
+window.ZAuth = {
+  works: false, boundName: null, _adm: undefined,
+  _a() { try { return (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth() : null; } catch(e) { return null; } },
+  uid() { try { const a = this._a(); return a && a.currentUser ? a.currentUser.uid : null; } catch(e) { return null; } },
+  email() { try { const a = this._a(); return a && a.currentUser ? (a.currentUser.email || '') : ''; } catch(e) { return ''; } },
+  init() {
+    const a = this._a(); if (!a || this._inited) return; this._inited = true;
+    let first = true;
+    a.onAuthStateChanged(u => {
+      const wasFirst = first; first = false;
+      if (u) { this._adm = undefined; return; }
+      // Noch niemand angemeldet -> anonym anmelden; beim allerersten Mal einmal neu laden,
+      // damit alle Datenbank-Verbindungen sauber mit Token starten.
+      a.signInAnonymously().then(() => {
+        try { if (wasFirst && !sessionStorage.getItem('zauth_rl')) { sessionStorage.setItem('zauth_rl', '1'); location.reload(); } } catch(e) {}
+      }).catch(e => console.warn('[ZAuth] anonyme Anmeldung fehlgeschlagen:', e && e.code));
+    });
+  },
+  async _sha(s) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); },
+  async _mail(name) { return 'u' + (await this._sha('mischa-v1|' + String(name).toLowerCase())).slice(0, 40) + '@mischa-spiel.de'; },
+  _pw(pw) { return 'Mz1!' + String(pw); },
+  async _pwv(name, pw) { return this._sha('pwv|' + String(name).toLowerCase() + '|' + pw); },
+  _pwvMap() { try { return JSON.parse(localStorage.getItem('mischa_pwv') || '{}'); } catch(e) { return {}; } },
+  async _rememberLocal(name, pw) { try { const m = this._pwvMap(); m[String(name).toLowerCase()] = await this._pwv(name, pw); localStorage.setItem('mischa_pwv', JSON.stringify(m)); } catch(e) {} },
+  // Offline-Anmeldung gegen den lokal gemerkten Hash
+  async localOffline(name, pw, localPlayer) {
+    try { if (localPlayer && localPlayer.password === pw) return true; const m = this._pwvMap(); const h = m[String(name).toLowerCase()]; return !!h && h === await this._pwv(name, pw); } catch(e) { return false; }
+  },
+  // -> 'ok' | 'wrong' | 'none' (kein Auth-Konto) | 'unavail'
+  async _signIn(name, pw) {
+    const a = this._a(); if (!a || !(window.crypto && crypto.subtle)) return 'unavail';
+    try { await a.signInWithEmailAndPassword(await this._mail(name), this._pw(pw)); this.works = true; this.boundName = String(name).toLowerCase(); this._adm = undefined; return 'ok'; }
+    catch(e) { const c = e && e.code || ''; if (c === 'auth/user-not-found') return 'none'; if (c === 'auth/wrong-password' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials') return 'wrong'; console.warn('[ZAuth] signIn:', c); return 'unavail'; }
+  },
+  async _create(name, pw) {
+    const a = this._a(); if (!a) return 'unavail';
+    try { await a.createUserWithEmailAndPassword(await this._mail(name), this._pw(pw)); this.works = true; this.boundName = String(name).toLowerCase(); this._adm = undefined; return 'ok'; }
+    catch(e) { const c = e && e.code || ''; if (c === 'auth/email-already-in-use') return 'exists'; console.warn('[ZAuth] create:', c); return 'unavail'; }
+  },
+  // Neues Konto beim Registrieren. true = Firebase verwaltet das Passwort (kein Klartext speichern)
+  async register(name, pw) {
+    let r = await this._create(name, pw); if (r === 'exists') r = await this._signIn(name, pw);
+    if (r === 'ok') { await this._rememberLocal(name, pw); return true; } return false;
+  },
+  // Prüft ein Passwort für einen vorhandenen Spieler. -> {ok, error?}
+  async checkPw(player, name, pw) {
+    const legacy = player.password !== undefined && player.password !== null && player.password !== '';
+    if (legacy) {
+      if (player.password !== pw) return { ok: false, error: 'Falsches Passwort' };
+      // Alt-Konto: einmal bei Firebase anmelden/anlegen, dann Klartext entfernen
+      let r = await this._signIn(name, pw);
+      if (r === 'none' || r === 'wrong') { const c = await this._create(name, pw); r = (c === 'ok') ? 'ok' : (c === 'exists' ? 'keep' : 'unavail'); }
+      if (r === 'ok') { try { delete player.password; player.pwAuth = true; await this._rememberLocal(name, pw); await this._stripCloud(name); } catch(e) {} }
+      return { ok: true };
+    }
+    if (player.pwAuth) {
+      const r = await this._signIn(name, pw);
+      if (r === 'ok') { await this._rememberLocal(name, pw); return { ok: true }; }
+      if (r === 'wrong' || r === 'none') return { ok: false, error: 'Falsches Passwort' };
+      // Firebase-Anmeldung gerade nicht möglich: nur mit lokal gemerktem Passwort zulassen
+      try { if (await this.localOffline(name, pw, null)) return { ok: true }; } catch(e) {}
+      return { ok: false, error: 'Verbindungsproblem – bitte gleich nochmal versuchen' };
+    }
+    return { ok: false, error: 'Falsches Passwort' };
+  },
+  async _stripCloud(name) {
+    try { if (typeof _db !== 'undefined' && _db) await _db.collection('mischa_players').doc(String(name).toLowerCase()).update({ password: firebase.firestore.FieldValue.delete(), pwAuth: true }); } catch(e) { console.warn('[ZAuth] Klartext entfernen:', e && e.message); }
+    try { const all = JSON.parse(localStorage.getItem('mischa_players') || '{}'); const k = String(name).toLowerCase(); if (all[k]) { delete all[k].password; all[k].pwAuth = true; localStorage.setItem('mischa_players', JSON.stringify(all)); } } catch(e) {}
+  },
+  // Abmelden: Konto-Sitzung beenden, wieder anonym (damit niemand eine fremde/Admin-Sitzung erbt)
+  async signOutPlayer() {
+    try { const a = this._a(); this.works = false; this.boundName = null; this._adm = undefined; if (a && a.currentUser && !a.currentUser.isAnonymous) { await a.signOut(); } } catch(e) {}
+  },
+  async isAdmin() {
+    if (this._adm !== undefined) return this._adm;
+    try { const u = this.uid(); if (!u || typeof _rtdb === 'undefined' || !_rtdb) return false; const s = await _rtdb.ref('zoo_admins/' + u).once('value'); this._adm = (s.val() === true); return this._adm; } catch(e) { return false; }
+  },
+  async adminListEmpty() { try { const s = await _rtdb.ref('zoo_admins').once('value'); return !s.exists(); } catch(e) { return true; } },
+  // Master-Passwort darf nur noch gelten, wenn der Browser ein Admin ist – oder wenn noch gar keine Admin-Liste eingerichtet wurde
+  async masterOk() { try { return (await this.isAdmin()) || (await this.adminListEmpty()); } catch(e) { return true; } }
+};
+
 function initFirebase() {
   try {
     if (typeof firebase === 'undefined') {
@@ -46,6 +136,7 @@ function initFirebase() {
     }
     _db = firebase.firestore();
     try { if (firebase.database) _rtdb = firebase.database(); } catch(e) { console.warn('RTDB nicht verfügbar:', e.message); }
+    try { ZAuth.init(); } catch(e) {}
     _firebaseReady = true;
     console.log('✅ Firebase verbunden');
     return true;
@@ -302,6 +393,7 @@ const State = {
     // stamping the ADMIN's own device ID over the target player's real one.
     let deviceId; if(!player.deviceId){ try{ deviceId = window.getDeviceId && window.getDeviceId(); }catch(e){} }
     const data = { ...player, updatedAt: Date.now(), ...(deviceId?{deviceId}:{}) };
+    if (ZAuth.works && ZAuth.boundName === key && data.password !== undefined) { delete data.password; data.pwAuth = true; } // Klartext nie wieder speichern, wenn Firebase das Passwort verwaltet
     this._local.save(data); // Always save locally FIRST (instant)
     this.currentPlayer = data; // Update in-memory state immediately
     if (this._useCloud()) {
@@ -339,6 +431,7 @@ const State = {
     if (nameLc === 'bu' && password !== 'mischa2026') return null;
     const existing = await this.getPlayer(name);
     if (existing) return null; // Player already exists
+    let _pwManaged = false; try { _pwManaged = await ZAuth.register(name, password); } catch(e) {}
     // Language bonus: +1 MT, ONCE, for non-German UI languages (not de_simple — still German).
     // Stored in its own field (not totalScore) so it's clearly a one-time bonus,
     // and the World Map adds it into the visible Welt-1 MT total.
@@ -348,7 +441,7 @@ const State = {
       if (typeof LANG !== 'undefined') { _langBonus = LANG.getBonus(); _langBonusLang = LANG._cur; }
     } catch(e) {}
     const player = {
-      name, password,
+      name, ...(_pwManaged ? { pwAuth: true } : { password }),
       ageRange: ageRange || null,
       birthYear: birthYear ? parseInt(birthYear) : null,
       character,
@@ -390,7 +483,7 @@ const State = {
     } catch(e) { player = null; }
     console.log('[Login-debug] login("'+name+'"): cloud-Lookup ergab '+(player?('Account gefunden, Passwort stimmt='+(player.password===password)+' createdAt='+player.createdAt):'nichts gefunden')+' · lokaler Cache vorhanden='+!!localPlayer+(localPlayer?(' lokales Passwort stimmt='+(localPlayer.password===password)):''));
     if (player) {
-      if (player.password !== password) { console.log('[Login-debug] login("'+name+'"): ABGELEHNT — falsches Passwort gegen Cloud-Stand.'); return { ok: false, error: 'Falsches Passwort' }; }
+      { const _pc = await ZAuth.checkPw(player, name, password); if (!_pc.ok) { console.log('[Login-debug] login("'+name+'"): ABGELEHNT — '+(_pc.error||'falsches Passwort')+'.'); return { ok: false, error: _pc.error || 'Falsches Passwort' }; } }
       // BUG FIX — this is very likely why "progress gets lost, everything
       // in Welt 1 has to be redone after logging back in" happened: this
       // used to unconditionally overwrite the local cache with whatever
@@ -408,7 +501,7 @@ const State = {
       const doneCount = (p) => { try { const ws=p?.worlds?.['1']||p?.worlds?.[1]||{}; return (ws.tasks||[]).filter(t=>t&&t.done).length; } catch(e) { return 0; } };
       const isDeliberateReset = player.lastAdminReset && (!localPlayer || !localPlayer.lastAdminReset || player.lastAdminReset > localPlayer.lastAdminReset);
       let effectivePlayer = player;
-      if (!isDeliberateReset && localPlayer && localPlayer.password === password) {
+      if (!isDeliberateReset && localPlayer && (localPlayer.password === password || localPlayer.pwAuth)) {
         const localDone = doneCount(localPlayer), cloudDone = doneCount(player);
         const localScore = localPlayer.totalScore||0, cloudScore = player.totalScore||0;
         if (localDone > cloudDone || (localDone === cloudDone && localScore > cloudScore)) {
@@ -427,7 +520,7 @@ const State = {
     // Cloud unreachable (offline / slow connection) — fall back to
     // whatever's cached locally on THIS device, so the game still works
     // without a connection, just without the cross-device guarantee.
-    if (localPlayer && localPlayer.password === password) {
+    if (localPlayer && await ZAuth.localOffline(name, password, localPlayer)) {
       this._syncDeviceIdOnLogin(localPlayer);
       this._sendDeviceDiagSnapshot(localPlayer, 'login_offline_fallback').catch(()=>{});
       await this._claimSession(localPlayer.name).catch(()=>{});
@@ -1186,6 +1279,7 @@ const State = {
       try { PlayTime.stopTracking('zoo', outgoingName); } catch(e) {}
     }
     this.currentPlayer = null;
+    try { ZAuth.signOutPlayer(); } catch(e) {}
     sessionStorage.removeItem('mischa_current');
     localStorage.removeItem('mischa_current_backup'); try{ localStorage.removeItem('mischa_last_active'); }catch(e){}
     clearTimeout(this._activityTimer);
