@@ -19,6 +19,7 @@
     const GROUPS=[['me','👤 Mein Zoo'],['disc','🧭 Entdecken'],['help','🛟 Hilfe & Sicherheit'],['acc','🚪 Konto']];
     const E=M.entries=[
       {g:'me',id:'einst',ic:'⚙️',n:'Einstellungen & Rang',d:'Grafik, Wetter, Rang, Album',go:()=>ZP.open('menu')},
+      {g:'me',id:'richter',ic:'⚖️',n:'Richter-Spiel',d:'Fälle lösen im Gerichtssaal',go:()=>{ location.href='richter.html'; }},
       {g:'me',id:'welt1',ic:'🌳',n:'Welt 1 (Denkspiele)',d:'Zum Spiele-Baum',go:()=>{ try{ World1.open(); }catch(e){ toast('Noch nicht geladen.'); } }},
       {g:'help',id:'tipps',ic:'❓',n:'Tipps & Tutorial',d:'Tutorial nochmal ansehen',go:()=>{ try{ ZHelpPanel.open(); }catch(e){ toast('Noch nicht geladen.'); } }},
       {g:'acc',id:'logout',ic:'🚪',n:'Abmelden',d:'Vom Zoo abmelden',go:()=>{ try{ if(confirm('Wirklich abmelden?')) ZA.logout(); }catch(e){ toast('Nicht möglich.'); } }},

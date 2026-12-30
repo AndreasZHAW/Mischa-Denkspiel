@@ -235,7 +235,7 @@ const GameLog = {
 };
 window.GameLog = GameLog;
 
-const APP_VERSION = 'v963';
+const APP_VERSION = 'v964';
 /**
  * app.js v3 — Mischa Denkspiel
  * - Async/await für Firebase
@@ -758,11 +758,32 @@ const App = {
       sessionStorage.setItem('mischa_birthyear', p.birthYear||2000);
       localStorage.setItem('zoo_unlocked_' + zKey, '1');
       console.log('[Boarding-debug] Login → starte Übergangs-Animation für '+p.name);
-      this._showBoardingScene(p.name, charData?.emoji||'🧭', 0);
+      this._showGameChoice(p.name, charData?.emoji||'🧭');
     } catch(e) {
       console.log('[Boarding-debug] _goToZooAnimated Fehler: '+(e&&e.message)+' → Fallback direkt in den Zoo');
       window.location.href = 'zoo.html?autostart=1';
     }
+  },
+
+  // v964: nach dem Login nur zwei Eintraege: Zoo (3D) oder Richter-Spiel
+  _showGameChoice(playerName, charEmoji) {
+    try{
+      const old=document.getElementById('game-choice'); if(old) old.remove();
+      const ov=document.createElement('div'); ov.id='game-choice';
+      ov.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:radial-gradient(ellipse at 50% 30%,#2a3f2a,#10180f 70%);color:#fff;font-family:Arial,sans-serif;overflow:auto';
+      const h=document.createElement('div'); h.style.cssText='font-size:1.4rem;font-weight:900;text-align:center';
+      h.textContent='Hallo '+playerName+'! Was möchtest du spielen?'; ov.appendChild(h);
+      const row=document.createElement('div'); row.style.cssText='display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:100%;max-width:640px';
+      const mk=(ic,t,d,bg,go)=>{const b=document.createElement('button');
+        b.style.cssText='flex:1 1 240px;min-height:170px;border-radius:22px;border:3px solid #FFD700;color:#fff;cursor:pointer;padding:16px;font-family:inherit;background:'+bg+';box-shadow:0 8px 28px rgba(0,0,0,.5)';
+        const i=document.createElement('div'); i.style.cssText='font-size:3.4rem'; i.textContent=ic;
+        const tt=document.createElement('div'); tt.style.cssText='font-size:1.25rem;font-weight:900;margin:6px 0'; tt.textContent=t;
+        const dd=document.createElement('div'); dd.style.cssText='font-size:.88rem;opacity:.9'; dd.textContent=d;
+        b.appendChild(i); b.appendChild(tt); b.appendChild(dd); b.onclick=go; return b;};
+      row.appendChild(mk('🦁','Zoo (3D)','Tiere sammeln, Zoo bauen, Freunde besuchen','linear-gradient(160deg,#2f7a3a,#154a1e)',()=>{ov.remove(); this._showBoardingScene(playerName, charEmoji, 0);}));
+      row.appendChild(mk('⚖️','Richter-Spiel','Fälle lösen im Gerichtssaal und gerecht entscheiden','linear-gradient(160deg,#7a4a24,#3a200c)',()=>{window.location.href='richter.html';}));
+      ov.appendChild(row); document.body.appendChild(ov);
+    }catch(e){ this._showBoardingScene(playerName, charEmoji, 0); }
   },
 
   _showBoardingScene(playerName, charEmoji, mtLeft) {

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>⚖️ Richter-Spiel</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0f08;font-family:Arial,Helvetica,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px;pointer-events:none;z-index:5}
+#hud>div{pointer-events:auto}
+.chip{background:rgba(20,12,6,.78);border:1px solid rgba(255,215,0,.45);border-radius:14px;padding:6px 10px;font-size:.82rem;line-height:1.25;backdrop-filter:blur(4px)}
+.chip b{color:#FFD700}
+#meters{display:flex;gap:8px;font-weight:800;font-size:.85rem}
+#menubtn,.btn{cursor:pointer;border:none;font-family:inherit}
+#menubtn{background:rgba(20,12,6,.78);color:#FFD700;border:1px solid rgba(255,215,0,.45);border-radius:14px;padding:8px 12px;font-size:1rem}
+#tip{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(20,12,6,.75);border-radius:14px;padding:6px 12px;font-size:.78rem;color:#ffe9a8;z-index:4;pointer-events:none;text-align:center;max-width:92vw}
+#hov{position:fixed;z-index:6;pointer-events:none;background:rgba(0,0,0,.8);color:#FFD700;font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:10px;display:none;border:1px solid rgba(255,215,0,.5)}
+#dlg{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(680px,96vw);z-index:8;display:none;background:linear-gradient(180deg,#2b1a0e,#1c1108);border:2px solid #FFD700;border-radius:18px;padding:12px;box-shadow:0 10px 40px #000;animation:pop .18s ease-out}
+#dlg .who{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#dlg .face{font-size:2.3rem;line-height:1;background:rgba(255,255,255,.08);border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
+#dlg .nm{font-weight:900;color:#FFD700}
+#dlg .rl{font-size:.74rem;opacity:.75}
+#dlg .tx{font-size:.98rem;line-height:1.4;min-height:2.6em;margin:4px 0 8px}
+#dlg .tx.good{color:#9dffb0}#dlg .tx.odd{color:#ffcc80}
+.opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:.92rem;font-family:inherit;cursor:pointer}
+.opt:active{background:rgba(255,215,0,.28)}
+.opt[disabled]{opacity:.35;text-decoration:line-through;cursor:default}
+.go{background:#FFD700;color:#2b1a0e;font-weight:900;border-radius:12px;padding:10px 16px;font-size:.95rem;border:none;cursor:pointer;font-family:inherit;margin-top:6px}
+.go.sec{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
+#mod{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:12px;touch-action:pan-y}
+.card{background:linear-gradient(180deg,#2b1a0e,#1c1108);border:2px solid #FFD700;border-radius:18px;padding:14px;max-width:min(640px,96vw);max-height:92vh;overflow-y:auto;box-shadow:0 12px 50px #000;animation:pop .2s ease-out;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.card h2{margin:0 0 6px;color:#FFD700;font-size:1.15rem}
+.card p{margin:6px 0;line-height:1.4;font-size:.94rem}
+.card .sub{font-size:.76rem;opacity:.7}
+.book{background:linear-gradient(180deg,#f4e4bc,#e6cf9a);color:#3a2410;border-color:#8b1a1a}
+.book h2{color:#8b1a1a}
+.book li{margin:7px 0;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.cs{background:rgba(255,255,255,.08);border:1px solid rgba(255,215,0,.35);border-radius:14px;padding:10px;text-align:center;cursor:pointer;color:#fff;font-family:inherit}
+.cs:active{background:rgba(255,215,0,.22)}
+.cs .ic{font-size:2rem}.cs .t{font-weight:800;font-size:.85rem;margin:3px 0}.cs .st{font-size:.95rem;letter-spacing:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tab{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:6px 10px;font-size:.8rem;cursor:pointer;font-family:inherit}
+.tab.on{background:#FFD700;color:#2b1a0e;font-weight:800}
+.stars{font-size:1.8rem;letter-spacing:4px;text-align:center;margin:6px 0}
+.fx{display:flex;gap:10px;justify-content:center;font-weight:800;margin:6px 0}
+.pos{color:#8dff9c}.neg{color:#ff9a9a}
+.toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#1f6b3a;border:2px solid #8dff9c;border-radius:14px;padding:8px 14px;font-weight:800;z-index:12;animation:pop .2s ease-out;max-width:92vw;text-align:center}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.94)}to{opacity:1}}
+.card{animation-name:pop2}@keyframes pop2{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.beweis{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.07);border-radius:10px;padding:6px 9px;margin:4px 0;font-size:.88rem}
+.hint{border-left:3px solid #8dff9c;background:rgba(141,255,156,.08);border-radius:6px;padding:6px 9px;margin:4px 0;font-size:.88rem}
+#nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:20;background:#1a0f08;font-size:1.05rem}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="chip" id="hl"></div>
+  <div style="display:flex;gap:6px;align-items:flex-start"><div class="chip" id="meters"></div><button id="menubtn" title="Menü">☰</button></div>
+</div>
+<div id="tip"></div><div id="hov"></div>
+<div id="dlg"></div>
+<div id="mod"></div>
+<div id="nogl">😕 Der 3D-Gerichtssaal braucht WebGL, das ist auf diesem Gerät nicht verfügbar.<br><br><a href="zoo.html?autostart=1" style="color:#FFD700">🦁 Zurück zum Zoo</a></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ═══ Fälle: Altersgruppe 0 (bis 6 Jahre) ═══ */
+/* Person: n=Name e=Emoji r=Rolle l=[Haut,Haar,Kleidfarbe,Grösse] s=sagt q=[[Frage,Antwort,richtig?]x3] c=Hinweis k=durchgestrichener Beweis (Nr) */
+/* Urteil: [Text, b=beste/o=ok/x=falsch, Folgen-Text, [Fairness,Mitgefühl,Klugheit]] */
+const CASES0=[
+{id:'k1',a:0,t:'Die Katze und der Fisch',ic:'🐱',ort:'Küche',
+ intro:'Mimi, die Katze, soll den Fisch von Frau Meier gestohlen haben. Aber war es wirklich die Katze? Frag alle und finde es heraus.',
+ laws:['Man darf nicht einfach etwas nehmen, was einem nicht gehört.','Man darf niemanden beschuldigen, wenn man es nicht sicher weiss.','Wer etwas falsch gemacht hat, sagt Entschuldigung und macht es wieder gut.'],
+ beweise:[['🐟','Ein Teller mit Fischgräten im Wohnzimmer'],['🐾','Ein paar Pfotenabdrücke im Flur']],
+ p:[
+ {n:'Frau Meier',e:'👩',r:'Besitzerin',l:[1,2,0xaa4466,1],s:'Mein Fisch ist weg! Die Katze war es bestimmt!',
+  q:[['Wo hast du den Fisch zuletzt gesehen?','Auf dem Tisch. Und jetzt sind nur noch Gräten da.',0],['Hat jemand Reste gefunden?','Ja! Fischgräten auf dem Teller im Wohnzimmer, dort wo Papa fernsieht.',1],['Magst du Fisch?','Oh ja, mit Zitrone! Aber das gehört nicht hierher.',0]],c:'Fischgräten lagen im Wohnzimmer auf einem Teller, dort sitzt Papa.'},
+ {n:'Tim',e:'👦',r:'Nachbarskind',l:[0,3,0x3d8ef0,0.75],s:'Mimi war bei mir auf dem Sofa!',
+  q:[['Wie viele Beine hat eine Katze?','Vier! Oder fünf? Ich glaube vier.',0],['Wo war Mimi am Mittag?','Sie hat die ganze Zeit auf meinem Schoss geschlafen. Sie hat nichts geklaut.',1],['Was isst du am liebsten?','Spaghetti! Und Schokolade! Und Pommes!',0]],c:'Mimi lag die ganze Zeit auf Tims Schoss. Sie war es nicht.'},
+ {n:'Herr Meier',e:'👨',r:'Papa',l:[1,1,0x4a6a3a,1.05],s:'Ich war es nicht. Ich glaube.',
+  q:[['Hast du gestern Abend Hunger gehabt?','Ähm... ja. Ich habe nur ein Stückchen probiert. Okay, es war der ganze Fisch.',1],['Magst du Katzen?','Ja, sehr. Aber nicht auf dem Tisch.',0],['Kannst du schwimmen?','Wie ein Fisch! Ups, falsches Wort.',0]],c:'Papa hat zugegeben, dass er den Fisch gegessen hat.'}],
+ v:[['Die Katze ist schuldig und muss in den Garten.','x','Mimi ist traurig. Sie war es doch gar nicht! Ein Urteil ohne Beweise ist nicht fair.',[-2,-1,-1]],['Papa war es. Er sagt Entschuldigung und kauft einen neuen Fisch.','b','Alle lachen. Papa ist rot, kauft neuen Fisch und Mimi bekommt auch ein Stück. Gerecht gelöst!',[2,2,2]],['Der Fisch hat sich versteckt, niemand ist schuld.','x','Das war leider nur eine Ausrede. Der Fisch ist ja nicht davongelaufen.',[-1,0,-2]]]},
+{id:'k2',a:0,t:'Wer hat den Keks gegessen?',ic:'🍪',ort:'Kindergarten',
+ intro:'Der letzte Keks in der Dose ist weg. Lena sagt, Ben war es. Aber stimmt das?',
+ laws:['Man darf nicht lügen.','Wer etwas aufisst, was für alle da ist, muss es sagen.','Teilen macht alle froh.'],
+ beweise:[['🍪','Eine leere Keksdose'],['🍫','Schokoladenflecken auf einem Pulli']],
+ p:[
+ {n:'Lena',e:'👧',r:'Kind',l:[0,4,0xe0609a,0.75],s:'Ben war es! Ganz bestimmt!',
+  q:[['Hast du Hunger gehabt?','Ja... nur ein kleines bisschen. Okay, ich habe den Keks gegessen.',1],['Wie alt ist dein Teddy?','Der ist hundert! Oder fünf.',0],['Magst du Kekse?','Die allerbesten sogar!',0]],c:'Lena hat zugegeben, dass sie den Keks gegessen hat.'},
+ {n:'Ben',e:'👦',r:'Kind',l:[2,0,0x2ea36a,0.75],s:'Ich war nur beim Bauen!',
+  q:[['Was hast du gespielt?','Mit den Bausteinen, einen ganz hohen Turm!',0],['Wer hat dich beim Bauen gesehen?','Frau Kuhn! Sie hat mir sogar geholfen.',1],['Welche Farbe hat dein Auto?','Rot! Nein, blau! Nein, ein Regenbogen.',0]],c:'Frau Kuhn hat Ben beim Bauen gesehen. Er war es nicht.'},
+ {n:'Frau Kuhn',e:'👩‍🏫',r:'Erzieherin',l:[1,5,0x8a4fc0,1],s:'Ich habe überall Krümel gefunden.',
+  q:[['Wer hatte Krümel am Pulli?','Lena hatte Krümel und Schokolade am Pulli.',1],['Was gibt es heute zum Mittag?','Nudeln! Aber das hilft uns jetzt nicht.',0],['Kannst du fliegen?','Nur in meinen Träumen.',0]],c:'Lena hatte Krümel und Schokolade am Pulli.'}],
+ v:[['Ben muss einen neuen Keks backen.','x','Ben ist traurig. Er war es doch gar nicht!',[-2,-1,-1]],['Lena sagt Entschuldigung und teilt nächstes Mal.','b','Lena entschuldigt sich und teilt ihre Brezel mit Ben. Alle sind wieder Freunde.',[2,2,2]],['Alle bekommen heute keinen Nachtisch.','x','Das war ungerecht für die, die nichts getan haben.',[-2,-2,-1]]]},
+{id:'k3',a:0,t:'Der umgefallene Turm',ic:'🧱',ort:'Kinderzimmer',
+ intro:'Mias hoher Bausteinturm ist umgefallen. Sie glaubt, Jonas war es. Was ist wirklich passiert?',
+ laws:['Aus Versehen etwas kaputt machen ist nicht gemein.','Man hilft einander beim Aufräumen.','Zuerst fragen, dann beschuldigen.'],
+ beweise:[['🧱','Bausteine liegen quer im Zimmer'],['🧦','Ein Wollsocken auf dem Teppich']],
+ p:[
+ {n:'Mia',e:'👧',r:'Baumeisterin',l:[0,2,0xf0a030,0.75],s:'Jonas hat meinen Turm kaputt gemacht!',
+  q:[['Wie hoch war dein Turm?','Bis zur Decke! Fast.',0],['Wer war im Zimmer?','Jonas, und mein kleiner Bruder Leo. Er hat Socken ohne Schuhe an.',1],['Was ist deine Lieblingsfarbe?','Lila und Gold!',0]],c:'Auch Leo war im Zimmer, in Socken.'},
+ {n:'Jonas',e:'👦',r:'Freund',l:[1,3,0x3d8ef0,0.8],s:'Ich habe nichts gemacht!',
+  q:[['Wo hast du gesessen?','Am Tisch, ganz weit weg vom Turm.',1],['Was hast du zum Frühstück gegessen?','Müsli und ein halbes Einhorn.',0],['Kannst du auch bis 100 zählen?','Eins, zwei, drei, viele!',0]],c:'Jonas sass am Tisch, weit weg vom Turm.'},
+ {n:'Leo',e:'👶',r:'kleiner Bruder',l:[0,1,0x58b8a0,0.55],s:'Ups.',
+  q:[['Bist du über etwas gestolpert?','Der Teppich! Er hat sich hochgebogen!',1],['Magst du Bananen?','Bana! Bana!',0],['Wie heisst der Hund von der Nachbarin?','Wau Wau!',0]],c:'Leo ist über die Teppichkante gestolpert.'}],
+ v:[['Jonas muss alle Steine allein aufräumen.','x','Jonas war es nicht. Das war ungerecht.',[-2,-1,-1]],['Es war ein Versehen. Alle bauen den Turm zusammen neu.','b','Zusammen ist der neue Turm noch höher geworden. Leo darf den ersten Stein legen.',[2,2,2]],['Leo kommt in die Ecke.','x','Leo ist ein kleines Kind. Er hat nur gestolpert, das ist keine Strafe wert.',[-1,-2,-1]]]},
+{id:'k4',a:0,t:'Die rote Schaufel',ic:'🏖️',ort:'Sandkasten',
+ intro:'Anna und Paul streiten um eine rote Schaufel. Beide sagen: «Die gehört mir!» Wem gehört sie wirklich?',
+ laws:['Was jemandem gehört, bekommt er zurück.','Streit lösen wir mit Worten, nicht mit Hauen.','Gemeinsam spielen ist am schönsten.'],
+ beweise:[['🪣','Zwei rote Schaufeln im Sand'],['🔠','Ein Buchstabe auf dem Griff']],
+ p:[
+ {n:'Anna',e:'👧',r:'Kind',l:[1,2,0xe35050,0.75],s:'Das ist meine Schaufel!',
+  q:[['Woran erkennst du deine Schaufel?','Mama hat mit einem Stift ein A auf den Griff gemalt.',1],['Was baust du?','Eine Burg mit Drachen!',0],['Wie heisst deine Oma?','Oma! Einfach Oma.',0]],c:'Auf Annas Schaufel ist ein A auf dem Griff.'},
+ {n:'Paul',e:'👦',r:'Kind',l:[2,0,0x3d8ef0,0.75],s:'Nein, meine!',
+  q:[['Hat deine Schaufel einen Buchstaben?','Äh... nein. Aber sie ist rot!',1],['Wie viele Schaufeln hast du?','Zwei! Oder drei! Oder tausend!',0],['Was isst du lieber: Glace oder Gemüse?','Glace! Natürlich!',0]],c:'Auf Pauls Schaufel ist kein Buchstabe.'},
+ {n:'Herr Gruber',e:'👨',r:'Aufpasser',l:[1,1,0x5a6a78,1.05],s:'Ich passe nur auf, dass keiner Sand isst.',
+  q:[['Welche Schaufel hat ein A auf dem Griff?','Die in Annas Hand. Ich habe es vorhin gesehen.',1],['Isst jemand Sand?','Nein, zum Glück nicht.',0],['Magst du den Sandkasten?','Er ist schön, aber ich sitze lieber im Schatten.',0]],c:'Herr Gruber hat gesehen: Das A ist auf Annas Schaufel.'}],
+ v:[['Paul bekommt sie, weil er lauter schreit.','x','Lautes Schreien ist kein Beweis.',[-2,-1,-2]],['Anna bekommt ihre Schaufel. Paul darf mitspielen, wenn sie es erlaubt.','b','Anna teilt freiwillig, und beide bauen eine riesige Burg.',[2,2,2]],['Die Schaufel kommt in den Müll.','x','Dann hat niemand etwas davon. Das ist nicht fair.',[-1,-1,-2]]]},
+{id:'k5',a:0,t:'Der verschwundene Teddy',ic:'🧸',ort:'Kinderzimmer',
+ intro:'Emmas Teddy ist weg! Sie sucht schon überall. Hat jemand ihn mitgenommen?',
+ laws:['Man darf nichts wegnehmen, ohne zu fragen.','Wer etwas für andere tut, sagt es vorher.','Wir sind nicht böse, wenn es nur ein Missverständnis war.'],
+ beweise:[['🧸','Ein leeres Bett'],['👕','Nasse Wäsche auf dem Balkon']],
+ p:[
+ {n:'Emma',e:'👧',r:'Besitzerin',l:[0,2,0xf06fa0,0.75],s:'Mein Teddy ist weg! Wo ist er?',
+  q:[['Hat er noch gut gerochen?','Nein, er roch nach Pommes! Von gestern.',1],['Wie heisst dein Teddy?','Herr Brummbär der Dritte.',0],['Kannst du Schuhe binden?','Nur mit Hilfe vom Papa.',0]],c:'Der Teddy roch nach Pommes und war ziemlich schmutzig.'},
+ {n:'Oma',e:'👵',r:'Oma',l:[1,4,0x9a6aa8,1],s:'Ich habe nur etwas Wäsche gemacht.',
+  q:[['Hast du heute etwas gewaschen?','Ja! Teddy roch nach Pommes. Er hängt auf der Leine im Garten.',1],['Magst du Kaffee?','Mit viel Milch, mein Schatz.',0],['Kennst du den Teddy?','Natürlich, den kenne ich gut.',0]],c:'Oma hat den Teddy gewaschen. Er hängt auf der Wäscheleine.'},
+ {n:'Papa',e:'👨',r:'Papa',l:[1,0,0x4a6a3a,1.05],s:'Ich habe den Teddy nicht angefasst.',
+  q:[['Wo warst du am Morgen?','Bei der Arbeit, Emma. Seit sieben Uhr.',1],['Was gibt es heute zu essen?','Pommes! Ups, nein, Gemüse.',0],['Hast du den Teddy gesehen?','Ich habe nur meine Schlüssel gesucht.',0]],c:'Papa war bei der Arbeit. Er war es nicht.'}],
+ v:[['Oma muss in die Ecke.','x','Oma wollte nur helfen. Das ist keine Strafe wert.',[-2,-2,-1]],['Es war ein Missverständnis. Oma sagt nächstes Mal vorher Bescheid.','b','Emma holt ihren sauberen Teddy. Alle umarmen sich.',[2,2,2]],['Papa war es.','x','Papa war bei der Arbeit. Du hast nicht gut zugehört.',[-1,0,-2]]]}
+];
+
+const CASES1=[
+{id:'a1',a:1,t:'Der Ball im Fenster',ic:'⚽',ort:'Hinterhof',
+ intro:'Eine Fensterscheibe von Herrn Keller ist kaputt. Ein Fussball lag im Zimmer. Wer hat geschossen, und was ist fair?',
+ laws:['Wer etwas kaputt macht, muss helfen, es zu reparieren.','Ein Versehen ist etwas anderes als Absicht.','Wer ehrlich ist, soll das auch spüren.'],
+ beweise:[['⚽','Ein Fussball mit dem Namen «Noah»'],['🪟','Splitter nur auf der Innenseite']],
+ p:[
+ {n:'Herr Keller',e:'👴',r:'Nachbar',l:[1,4,0x8a6a4a,1.05],s:'Mein schönes Fenster! Das war bestimmt Absicht!',
+  q:[['Haben Sie jemanden wegrennen sehen?','Nein. Ein Junge ist stehen geblieben und hat sich sofort entschuldigt.',1],['Wie alt ist das Fenster?','Mindestens hundert Jahre, wie ich.',0],['Mögen Sie Fussball?','Ich bin eher für Schach.',0]],c:'Ein Junge blieb stehen und entschuldigte sich sofort. Er rannte nicht weg.'},
+ {n:'Noah',e:'👦',r:'Fussballspieler',l:[2,0,0xe35050,0.95],s:'Es tut mir so leid! Ich wollte nur ein Tor schiessen.',
+  q:[['Wolltest du das Fenster treffen?','Nein, nie! Ich wollte ins Tor schiessen, aber der Wind hat den Ball gedreht.',1],['Wie viele Tore hast du schon geschossen?','Heute? Mindestens 87. Oder 3.',0],['Wo wohnst du?','Im blauen Haus. Aber das ist geheim.',0]],c:'Noah wollte nicht das Fenster treffen. Es war keine Absicht.'},
+ {n:'Lara',e:'👧',r:'Zuschauerin',l:[1,3,0x6aa84a,0.95],s:'Ich habe alles gesehen.',
+  q:[['Hat Noah das extra gemacht?','Nein. Er hat zum Tor geschossen, der Ball wurde vom Wind abgelenkt.',1],['Was hast du zum Znüni gegessen?','Einen Apfel und ein Stück Schokolade.',0],['Kannst du Gedanken lesen?','Nur wenn mein Bruder lügt.',0]],c:'Lara hat gesehen: Noah schoss Richtung Tor, der Wind lenkte den Ball ab.'}],
+ v:[['Noah muss alles allein bezahlen und darf nie mehr spielen.','x','Das ist viel zu streng für ein Versehen.',[-2,-2,-1]],['Noah entschuldigt sich, hilft beim Reparieren und zahlt einen Teil vom Sackgeld.','b','Herr Keller nimmt die Hilfe an und lädt die Kinder später auf Limonade ein.',[2,2,2]],['Nur Entschuldigung, mehr nicht.','o','Das ist nett, aber das Fenster bleibt kaputt. Ein bisschen Mithelfen wäre fair gewesen.',[0,1,0]],['Niemand muss etwas tun.','x','Dann trägt Herr Keller den ganzen Schaden. Das ist ungerecht.',[-2,0,-1]]]},
+{id:'a2',a:1,t:'Das verschwundene Pausenbrot',ic:'🥪',ort:'Schulhaus',
+ intro:'Sinas Pausenbrot ist weg. Sie glaubt, Marc hat es genommen. Doch Marc hat selbst eins zu viel dabei.',
+ laws:['Niemand darf fremde Sachen nehmen.','Man beschuldigt niemanden, ohne es zu wissen.','Ehrlichkeit zählt.'],
+ beweise:[['🎒','Zwei gleiche blaue Rucksäcke'],['🥪','Zwei Pausenbrote in einem Rucksack']],
+ p:[
+ {n:'Sina',e:'👧',r:'Klägerin',l:[1,2,0xaa4ec0,0.95],s:'Marc hat mein Brot geklaut!',
+  q:[['Wie sieht dein Rucksack aus?','Blau, mit einem Stern. Wie bei fast allen in der Klasse.',1],['Was war auf dem Brot?','Käse und Gurke, ohne Rinde.',0],['Magst du Marc?','Er ist okay. Meistens.',0]],c:'Sinas Rucksack ist blau mit Stern, wie bei vielen anderen auch.'},
+ {n:'Marc',e:'👦',r:'Beschuldigter',l:[2,0,0x3d8ef0,1],s:'Ich habe nichts geklaut!',
+  q:[['Wie viele Brote hattest du heute dabei?','Nur eins! Aber in meinem Rucksack waren zwei. Komisch.',1],['Was ist dein Lieblingsessen?','Pizza. Natürlich.',0],['Warum bist du so rot?','Ich bin nicht rot, ich bin sonnengebräunt.',0]],c:'In Marcs Rucksack waren zwei Brote. Er hatte nur eines eingepackt.'},
+ {n:'Frau Egli',e:'👩‍🏫',r:'Lehrerin',l:[1,5,0x8a4fc0,1],s:'Die Rucksäcke hängen alle nebeneinander.',
+  q:[['Sehen die Rucksäcke gleich aus?','Ja, der von Sina und der von Marc sind genau gleich, blau mit Stern.',1],['Wie spät ist es?','Zeit für ein Urteil, würde ich sagen.',0],['Haben Sie Hunger?','Nach diesem Fall schon!',0]],c:'Die Rucksäcke von Sina und Marc sehen genau gleich aus.'}],
+ v:[['Marc muss Sina ein Jahr lang sein Brot abgeben.','x','Marc hat nichts Böses getan. Das ist ungerecht.',[-2,-2,-1]],['Es war eine Verwechslung. Alle beschriften ihre Rucksäcke und Marc gibt das Brot zurück.','b','Sina bekommt ihr Brot. Mit Namensschildern verwechselt sich in Zukunft niemand mehr.',[2,2,2]],['Sina ist schuld, weil sie Marc beschuldigt hat.','o','Sina war zu schnell, aber eine Strafe wäre zu viel.',[0,-1,0]],['Der Rucksack kommt weg.','x','Das löst nichts.',[-1,-1,-2]]]},
+{id:'a3',a:1,t:'Abgeschrieben?',ic:'📝',ort:'Klassenzimmer',
+ intro:'Zwei Hausaufgaben sehen fast gleich aus. Die Lehrerin glaubt, Elias hat von Jule abgeschrieben.',
+ laws:['Abschreiben ohne Erlaubnis ist unehrlich.','Gemeinsam lernen ist erlaubt, wenn jeder es selbst aufschreibt.','Vor dem Urteil hören wir alle an.'],
+ beweise:[['📓','Zwei Hefte mit fast gleichen Antworten'],['✏️','Verschiedene Handschrift, gleiche Fehler']],
+ p:[
+ {n:'Frau Hess',e:'👩‍🏫',r:'Lehrerin',l:[1,5,0x8a4fc0,1],s:'Zwei gleiche Hefte, das kann kein Zufall sein.',
+  q:[['Haben sie beide denselben Fehler gemacht?','Ja, bei Aufgabe 4 haben beide dasselbe falsch geschrieben.',1],['Wie viele Aufgaben waren es?','Zehn. Und bei beiden gleich schwer.',0],['Mögen Sie Hausaufgaben?','Ich mag Korrigieren. Das ist anders.',0]],c:'Beide haben bei Aufgabe 4 denselben Fehler gemacht.'},
+ {n:'Elias',e:'👦',r:'Beschuldigter',l:[0,3,0x4fa0c0,1],s:'Ich habe nicht abgeschrieben!',
+  q:[['Habt ihr zusammen gelernt?','Ja, am Nachmittag. Ich habe Jule alles erklärt.',1],['Was ist 7 mal 8?','56. Aber das habe ich wirklich selbst gewusst.',0],['Magst du Mathe?','Nur wenn es Pizza regnet.',0]],c:'Elias und Jule haben am Nachmittag zusammen gelernt.'},
+ {n:'Jule',e:'👧',r:'Mitschülerin',l:[1,2,0xf0a030,1],s:'Elias hat mir geholfen.',
+  q:[['Hast du die Aufgaben selbst geschrieben?','Ja, jeden Satz. Nur beim Üben habe ich ihn gefragt.',1],['Wie lange hast du gebraucht?','Bis es dunkel wurde. Oder bis zum Abendessen.',0],['Hast du Elias die Aufgaben machen lassen?','Nein! Nie!',0]],c:'Jule hat jeden Satz selbst geschrieben, nur das Üben war gemeinsam.'}],
+ v:[['Beide bekommen eine schlechte Note.','x','Gemeinsam üben ist nicht verboten.',[-2,-1,-1]],['Es war gemeinsames Lernen. Beide dürfen es nochmals allein machen und sagen künftig Bescheid.','b','Die Lehrerin lobt die Ehrlichkeit. Beide lernen, es vorher anzusagen.',[2,1,2]],['Elias bekommt eine Strafe.','x','Elias hat nicht abgeschrieben.',[-2,-1,-1]],['Alles bleibt wie es ist.','o','Gut, aber ein kurzes Gespräch über die Regeln wäre sinnvoll gewesen.',[0,1,0]]]},
+{id:'a4',a:1,t:'Wem gehört das Fahrrad?',ic:'🚲',ort:'Veloständer',
+ intro:'Tom und Zoe sagen beide: «Das ist mein Velo!» Es sieht genau gleich aus wie das andere.',
+ laws:['Eigentum wird mit Beweisen geklärt.','Wer lügt, verliert das Vertrauen.','Ein Schloss passt nur zum richtigen Schlüssel.'],
+ beweise:[['🚲','Zwei gleiche rote Velos'],['🔑','Ein Schlüsselbund mit blauem Anhänger']],
+ p:[
+ {n:'Tom',e:'👦',r:'Kind',l:[1,0,0xe35050,1],s:'Das ist mein Velo, ganz sicher!',
+  q:[['Hast du den Schlüssel dabei?','Nein! Meine Mama hat ihn. Er liegt zuhause.',0],['Wie sieht dein Velo aus?','Rot. Mit Klingel. Und vielleicht Flügeln.',0],['Wo hast du das Velo gekauft?','Im Laden. Oder war es ein Geschenk? Ich weiss es nicht.',1]],c:'Tom weiss nicht genau, woher sein Velo kommt.'},
+ {n:'Zoe',e:'👧',r:'Kind',l:[1,2,0x6aa84a,0.95],s:'Nein, es gehört mir!',
+  q:[['Hast du den Schlüssel?','Ja, hier! Mit dem blauen Anhänger.',1],['Wie schnell fährst du?','Wie der Wind. Oder wie eine Schnecke.',0],['Hast du Geschwister?','Ja, einen Bruder. Der nervt.',0]],c:'Zoe hat den Schlüssel mit blauem Anhänger.'},
+ {n:'Herr Rossi',e:'🧑‍🔧',r:'Hauswart',l:[1,1,0x3d6a8a,1.05],s:'Das Schloss sagt es uns.',
+  q:[['Passt der Schlüssel in das Schloss?','Ja, Zoes Schlüssel öffnet das Schloss sofort.',1],['Wie spät ist es?','Zeit, dass ihr nach Hause geht.',0],['Mögen Sie Velos?','Ich bevorzuge ein Auto.',0]],c:'Zoes Schlüssel öffnet das Schloss. Das Velo gehört ihr.'}],
+ v:[['Das Velo gehört Zoe. Tom entschuldigt sich für den Irrtum.','b','Tom findet später sein eigenes Velo ein paar Reihen weiter.',[2,1,2]],['Das Velo bekommt Tom.','x','Der Schlüssel passt aber zu Zoes Schloss.',[-2,-1,-2]],['Beide dürfen abwechselnd damit fahren.','o','Nett gemeint, aber eigentlich gehört das Velo Zoe.',[0,1,-1]],['Das Velo kommt ins Fundbüro.','x','Das Fundbüro braucht es nicht, wir kennen die Besitzerin.',[-1,-1,-2]]]},
+{id:'a5',a:1,t:'Der gelöschte Spielstand',ic:'🎮',ort:'Wohnzimmer',
+ intro:'Finns Spielstand ist weg. Er glaubt, seine Schwester Mia hat ihn gelöscht. Aber stimmt das?',
+ laws:['Fremde Daten darf man nicht löschen.','Man fragt zuerst, bevor man aufräumt.','Fehler passieren, wichtig ist, wie man damit umgeht.'],
+ beweise:[['📱','Ein Tablet mit freiem Speicherplatz'],['🗑️','Gelöschte Apps im Papierkorb']],
+ p:[
+ {n:'Finn',e:'👦',r:'Spieler',l:[1,3,0x3d8ef0,1],s:'Mein Spielstand ist weg! Mia war es!',
+  q:[['Wie viele Stunden hast du gespielt?','Hundert! Oder zehn. Aber es war viel.',0],['War das Tablet vorher voll?','Ja, es hat dauernd gesagt: Speicher voll.',1],['Magst du dein Tablet?','Mehr als Gemüse.',0]],c:'Das Tablet war vorher voll, es zeigte «Speicher voll».'},
+ {n:'Mia',e:'👧',r:'Schwester',l:[1,2,0xe0609a,0.95],s:'Ich habe das Tablet nicht angefasst!',
+  q:[['Warst du am Tablet?','Nein, ich war im Garten bei den Hühnern.',1],['Was machst du am liebsten?','Hühner füttern. Und Pizza essen.',0],['Hast du Finn lieb?','Meistens.',0]],c:'Mia war im Garten bei den Hühnern.'},
+ {n:'Mama',e:'👩',r:'Mama',l:[1,4,0x8a4a6a,1],s:'Ich habe nur ein bisschen aufgeräumt.',
+  q:[['Hast du Speicherplatz freigemacht?','Ja, das Tablet war voll. Ich habe alte Apps gelöscht, ohne es zu sagen.',1],['Was kochst du heute?','Spaghetti. Alle mögen sie.',0],['Bist du böse auf Finn?','Nein, es tut mir leid.',0]],c:'Mama hat alte Apps gelöscht, weil das Tablet voll war, ohne vorher zu fragen.'}],
+ v:[['Mia muss das Spiel neu bezahlen.','x','Mia war es nicht.',[-2,-1,-2]],['Mama entschuldigt sich, hilft beim Neu-Spielen und fragt künftig vorher.','b','Finn bekommt extra Zeit und Mama schreibt einen Zettel: «Erst fragen!»',[2,2,2]],['Finn selbst hat schuld.','o','Er hätte sichern können, aber die Löschung war nicht seine Entscheidung.',[0,0,0]],['Das Tablet kommt weg.','x','Das ist keine Lösung.',[-1,-1,-2]]]}
+];
+
+const CASES2=[
+{id:'t1',a:2,t:'Das Gerücht im Klassenchat',ic:'💬',ort:'Schulhaus',
+ intro:'Im Klassenchat taucht ein peinliches Gerücht über Nele auf. Alle glauben, Kai steckt dahinter. Wer hat es wirklich geschrieben?',
+ laws:['Gerüchte und Beleidigungen im Netz sind keine Kleinigkeit, sie verletzen Menschen.','Wer etwas weiterleitet, trägt Mitverantwortung.','Die Verantwortung trägt, wer es zuerst geschrieben hat, am meisten.'],
+ beweise:[['📱','Screenshot der Nachricht im Chat'],['🕒','Zeitstempel: 21:47 Uhr']],
+ p:[
+ {n:'Nele',e:'👧',r:'Betroffene',l:[1,2,0xe0609a,1],s:'Alle haben das gelesen. Ich schäme mich so.',
+  q:[['Wann kam die Nachricht?','Um 21:47 Uhr, ganz sicher. Ich habe den Zeitstempel gesehen.',1],['Wer hat Schuld?','Kai! Der sagt immer solche Sachen.',0],['Wie geht es dir?','Es ist wie Regen, nur drinnen.',0]],c:'Die Nachricht kam um 21:47 Uhr.'},
+ {n:'Kai',e:'👦',r:'Beschuldigter',l:[1,0,0x3d8ef0,1.05],s:'Ich habe es nur weitergeleitet. Das war doch ein Witz!',
+  q:[['Hast du die Nachricht geschrieben?','Nein, ich habe sie nur weitergeleitet. Ich habe sie von jemandem bekommen.',1],['Von wem?','Von... Moment, das sage ich später.',0],['Ist das lustig?','Ich dachte schon. Jetzt nicht mehr.',0]],c:'Kai hat die Nachricht nur weitergeleitet.'},
+ {n:'Ida',e:'👧',r:'Mitschülerin',l:[0,4,0xaa4ec0,1],s:'Ich habe damit nichts zu tun!',
+  q:[['Wann warst du online?','Um 21:45 Uhr, kurz vorher. Dann habe ich geschlafen. Ehrlich.',1],['Was ist dein Lieblingsfach?','Pause.',0],['Magst du Nele?','Sie ist ganz okay.',0]],c:'Ida war um 21:45 Uhr online, kurz bevor die Nachricht kam.'},
+ {n:'Frau Weber',e:'👩‍💼',r:'Schulsozialarbeiterin',l:[1,5,0x4a8a8a,1],s:'Ich habe mir den Chatverlauf angesehen.',
+  q:[['Kann man sehen, wer zuerst schrieb?','Ja. Die Nachricht stammt von Ida. Kai hat sie danach weitergeleitet.',1],['Was ist ein Handy?','Ein Gerät, das mehr Ärger macht als Nutzen.',0],['Ist das ein Verbrechen?','Es kann schlimme Folgen haben, aber hier geht es erst um Fairness.',0]],c:'Die Nachricht stammt von Ida. Kai hat sie nur weitergeleitet.'}],
+ v:[['Kai allein ist schuld und fliegt von der Schule.','x','Kai hat die Nachricht nicht geschrieben. Eine solche Strafe ist falsch und viel zu hart.',[-2,-1,-2]],['Ida entschuldigt sich bei Nele und löscht die Nachricht. Kai entschuldigt sich auch fürs Weiterleiten. Alle sprechen mit der Sozialarbeiterin.','b','Nele fühlt sich ernst genommen. Der Chat bekommt neue Regeln, und alle lernen etwas.',[2,2,2]],['Beide bekommen genau dieselbe Strafe.','o','Beide haben mitgemacht, aber Ida schrieb die Nachricht. Das sollte man unterscheiden.',[0,0,-1]],['Es passiert nichts, es war ja nur ein Chat.','x','Online-Gerüchte verletzen echte Menschen.',[-2,-2,-1]]]},
+{id:'t2',a:2,t:'Der Spickzettel',ic:'🧾',ort:'Klassenzimmer',
+ intro:'Bei der Mathe-Prüfung liegt ein Spickzettel unter Lucas Pult. Er sagt, er gehöre ihm nicht. Wem dann?',
+ laws:['Schummeln bei Prüfungen ist unfair gegenüber allen anderen.','Ein Verdacht ist noch kein Beweis.','Beweise kann man prüfen, zum Beispiel die Handschrift.'],
+ beweise:[['🧾','Spickzettel mit Formeln'],['✍️','Handschrift mit Schnörkel beim kleinen g']],
+ p:[
+ {n:'Herr Frei',e:'👨‍🏫',r:'Lehrer',l:[1,1,0x4a6a8a,1.05],s:'Der Zettel lag unter Lucas Pult.',
+  q:[['Wo genau lag der Zettel?','Zwischen den Pulten von Luca und Sara, auf dem Boden.',1],['Wie lange dauerte die Prüfung?','Fünfundvierzig Minuten, wie immer.',0],['Mögen Sie Prüfungen?','Ich mag die Ergebnisse. Manchmal.',0]],c:'Der Zettel lag zwischen den Pulten von Luca und Sara.'},
+ {n:'Luca',e:'👦',r:'Beschuldigter',l:[1,0,0xe35050,1.05],s:'Der Zettel gehört mir nicht!',
+  q:[['Hast du den Zettel geschrieben?','Nein. Meine Schrift ist viel unordentlicher als diese.',1],['Was war die schwerste Aufgabe?','Alle! Und die Pause.',0],['Hast du gelernt?','Ja, bis Mitternacht. Fast.',0]],c:'Lucas Handschrift sieht ganz anders aus als die auf dem Zettel.'},
+ {n:'Sara',e:'👧',r:'Sitznachbarin',l:[1,3,0x6aa84a,1],s:'Ich habe nichts gesehen!',
+  q:[['Hast du etwas verloren?','Ähm... mein Federmäppchen? Und vielleicht einen Zettel. Okay, es war meiner.',1],['Wie schreibst du das kleine g?','Mit einem Schnörkel, wie auf dem Zettel. Oh.',0],['Hast du Angst vor Mathe?','Etwas schon. Mehr als vor Spinnen.',0]],c:'Sara gab zu: Der Zettel gehört ihr.'}],
+ v:[['Luca bekommt eine Sechs.','x','Der Zettel gehört nicht ihm. Das wäre ungerecht.',[-2,-1,-2]],['Sara bekommt für die Prüfung keine Note und muss mit dem Lehrer sprechen. Luca wird entschuldigt.','b','Sara lernt aus dem Fehler. Luca bekommt seine Note.',[2,1,2]],['Beide müssen die Prüfung wiederholen.','o','Fair für alle, aber Luca hat nichts falsch gemacht.',[0,0,-1]],['Der Zettel wird ignoriert.','x','Schummeln darf nicht folgenlos bleiben.',[-2,-1,-1]]]},
+{id:'t3',a:2,t:'Graffiti an der Schulmauer',ic:'🎨',ort:'Pausenhof',
+ intro:'Über Nacht hat jemand die Schulmauer besprüht. Auf der Kamera ist eine rote Jacke zu sehen.',
+ laws:['Fremdes Eigentum zu beschädigen ist verboten.','Wer einen Schaden verursacht, muss ihn wieder gutmachen.','Zuschauen ist nicht dasselbe wie Mitmachen.'],
+ beweise:[['🎥','Kamerabild mit roter Jacke'],['🎨','Spraydose im Gebüsch']],
+ p:[
+ {n:'Herr Berger',e:'🧑‍🔧',r:'Hauswart',l:[1,1,0x3d6a8a,1.05],s:'Die Mauer war gestern noch sauber.',
+  q:[['Was zeigt die Kamera?','Eine Person mit roter Jacke und eine zweite, die nur zuschaut.',1],['Wie teuer ist Farbe?','Zu teuer für Wände, die jeden Monat neu gestrichen werden.',0],['Mögen Sie Kunst?','In Museen schon, an Schulwänden nicht.',0]],c:'Auf dem Kamerabild: eine Person mit roter Jacke sprüht, eine zweite schaut nur zu.'},
+ {n:'Jan',e:'👦',r:'Verdächtiger',l:[2,0,0xe35050,1.05],s:'Ich habe eine rote Jacke, aber ich habe nichts besprüht!',
+  q:[['Warst du dabei?','Ja, aber ich habe nur zugesehen und gesagt, sie soll aufhören.',1],['Wem gehört die Spraydose?','Mila hat sie mitgebracht. Aber ich verrate nichts.',0],['Magst du Graffiti?','Auf Papier schon.',0]],c:'Jan war dabei, hat aber nur zugesehen und gesagt, Mila soll aufhören.'},
+ {n:'Mila',e:'👧',r:'Verdächtige',l:[1,2,0x8a4fc0,1],s:'Ich war zuhause im Bett!',
+  q:[['Wo warst du gestern um 22 Uhr?','Zuhause! Ehrlich! ... Okay, es war meine Idee, ich habe gesprüht.',1],['Hast du eine rote Jacke?','Nein, ich trage nie Rot.',0],['Magst du Kunst?','Ich liebe sie. Aber nicht so.',0]],c:'Mila hat gesprüht und gibt es zu.'}],
+ v:[['Jan und Mila bekommen dieselbe Strafe.','o','Jan hat nur zugesehen. Der Unterschied sollte zählen.',[-1,0,-1]],['Mila putzt die Wand und leistet gemeinnützige Arbeit. Jan entschuldigt sich, weil er nicht eingegriffen hat.','b','Die Wand wird sauber, Mila bekommt später ein legales Wandbild-Projekt.',[2,2,2]],['Jan allein muss bezahlen.','x','Jan hat nicht gesprüht.',[-2,-1,-2]],['Beide kommen nie wieder in die Schule.','x','Viel zu streng. Wiedergutmachung ist besser.',[-2,-2,-1]]]},
+{id:'t4',a:2,t:'Die Vereinskasse',ic:'💰',ort:'Vereinsheim',
+ intro:'In der Kasse des Fussballvereins fehlen 80 Franken. Alle verdächtigen den Kassier. Aber gibt es einen Beleg?',
+ laws:['Geld des Vereins gehört allen und muss nachvollziehbar sein.','Wer Geld verwaltet, führt Belege.','Ein Fehler in der Buchhaltung ist nicht automatisch Diebstahl.'],
+ beweise:[['💰','Kasse mit 80 Franken weniger'],['🧾','Ein Zettel im Auto des Kassiers']],
+ p:[
+ {n:'Herr Imhof',e:'👨‍💼',r:'Kassier',l:[1,4,0x4a6a8a,1.05],s:'Ich habe das Geld nicht genommen!',
+  q:[['Haben Sie Belege?','Ja, im Auto! Ich habe Bälle für 80 Franken gekauft und den Zettel vergessen.',1],['Wie viel Geld ist in der Kasse?','Sehr wenig im Moment.',0],['Mögen Sie Fussball?','Nur wenn wir gewinnen.',0]],c:'Herr Imhof hat Bälle für 80 Franken gekauft und die Quittung im Auto vergessen.'},
+ {n:'Gabi',e:'👩',r:'Trainerin',l:[1,3,0xe0a030,1],s:'Wir haben neue Bälle bekommen.',
+  q:[['Habt ihr neue Bälle?','Ja, seit dieser Woche. Vier Stück, sie sind super.',1],['Wer hat sie bezahlt?','Das weiss ich nicht, ich bin Trainerin.',0],['Wie war das Training?','Nass.',0]],c:'Der Verein hat diese Woche vier neue Bälle bekommen.'},
+ {n:'Eli',e:'🧑',r:'Spieler',l:[2,0,0x3d8ef0,1],s:'Ich glaube, er hat es genommen!',
+  q:[['Hast du etwas gesehen?','Nein, ich habe nur geraten.',0],['Hast du die Bälle gesehen?','Ja, ganz neue. Die waren nicht da vor einer Woche.',1],['Wer ist dein Lieblingsspieler?','Ich! Na ja, vielleicht Messi.',0]],c:'Eli hat die neuen Bälle gesehen. Sie waren vor einer Woche noch nicht da.'}],
+ v:[['Der Kassier wird sofort aus dem Verein geworfen.','x','Es gibt einen Beleg. Das wäre ungerecht.',[-2,-2,-1]],['Es war kein Diebstahl. Der Kassier legt die Quittung vor und führt ab jetzt eine Belegliste mit Vier-Augen-Prinzip.','b','Das Vertrauen kommt zurück, und der Verein ist besser organisiert.',[2,1,2]],['Der Kassier entschuldigt sich nur.','o','Er hat nichts Falsches getan, aber bessere Belege wären gut.',[0,0,0]],['Alle bezahlen 80 Franken extra.','x','Das löst das Problem nicht und ist unfair.',[-2,-1,-2]]]},
+{id:'t5',a:2,t:'Das Foto ohne Erlaubnis',ic:'📷',ort:'Schulhaus',
+ intro:'Dario hat ein peinliches Foto von Alina auf Social Media gestellt. Alina möchte, dass es verschwindet.',
+ laws:['Das Recht am eigenen Bild: Fotos von anderen darf man nicht ohne Erlaubnis veröffentlichen.','Wer etwas falsch gemacht hat, löscht und entschuldigt sich.','Einmal im Netz, immer im Netz: Vorsicht ist besser.'],
+ beweise:[['📷','Ein Foto von der Party'],['❤️','Viele Kommentare unter dem Foto']],
+ p:[
+ {n:'Alina',e:'👧',r:'Betroffene',l:[1,2,0xe0609a,1],s:'Ich wurde nie gefragt!',
+  q:[['Hast du das Foto erlaubt?','Nein! Ich habe nie ja gesagt.',1],['Wie viele Likes hat es?','Viel zu viele.',0],['Magst du Partys?','Nicht mehr so sehr.',0]],c:'Alina hat dem Foto nie zugestimmt.'},
+ {n:'Dario',e:'👦',r:'Fotograf',l:[2,0,0x3d8ef0,1.05],s:'Es war doch nur lustig!',
+  q:[['Hast du gefragt?','Nein. Ich dachte, das ist okay, es war ja ein Spass.',1],['Wie viele Fotos hast du gemacht?','Zehn. Oder tausend.',0],['Würdest du es wieder tun?','Mal sehen.',0]],c:'Dario hat Alina nie gefragt.'},
+ {n:'Frau Roth',e:'👩‍🏫',r:'Lehrerin',l:[1,5,0x8a4fc0,1],s:'Wir haben darüber im Unterricht gesprochen.',
+  q:[['Was gilt beim Foto?','Man braucht die Erlaubnis der Person. Das nennt man Recht am eigenen Bild.',1],['Wie viele Kommentare gibt es?','Zu viele, zu schnell.',0],['Mögen Sie Social Media?','Nein.',0]],c:'Frau Roth: Man braucht die Erlaubnis der Person, das ist das Recht am eigenen Bild.'}],
+ v:[['Dario löscht das Foto, entschuldigt sich bei Alina und fragt in Zukunft vorher.','b','Alina fühlt sich ernst genommen. Die Klasse macht einen Foto-Pakt.',[2,2,2]],['Das Foto bleibt, Alina soll sich nicht aufregen.','x','Alinas Rechte werden ignoriert.',[-2,-2,-1]],['Nur Entschuldigung, das Foto bleibt.','o','Das reicht nicht, das Foto muss weg.',[0,0,-1]],['Dario wird von der Schule geworfen.','x','Zu hart. Löschen und entschuldigen reicht.',[-2,-1,-1]]]}
+];
+
+/* Hinweis: vereinfachte Spielregeln, kein Rechtsrat. */
+const CASES3=[
+{id:'e1',a:3,t:'Lärm im Haus',ic:'🔊',ort:'Mehrfamilienhaus',
+ intro:'Herr Lutz beschwert sich über nächtlichen Lärm aus der Wohnung von Frau Sommer. Doch Frau Sommer ist nachts gar nicht zuhause.',
+ laws:['Nachtruhe ist in Mehrfamilienhäusern üblich und gilt für alle.','Vor einer Klage sollte man den Lärm belegen, nicht nur vermuten.','Gespräch und Vermittlung kommen vor Strafe.'],
+ beweise:[['🎧','Lärmprotokoll von Herrn Lutz'],['🌀','Lüftungsschacht zwischen drei Wohnungen']],
+ p:[
+ {n:'Herr Lutz',e:'👴',r:'Beschwerdeführer',l:[1,4,0x8a6a4a,1.05],s:'Jede Nacht dröhnt Musik! Frau Sommer ist schuld.',
+  q:[['Woher genau kommt der Lärm?','Aus dem Lüftungsschacht in der Küche. Von unten, glaube ich.',1],['Seit wann stört es?','Seit dem Frühling. Oder dem Sommer. Ich weiss es nicht.',0],['Mögen Sie Musik?','Ja, aber nicht nachts um drei.',0]],c:'Der Lärm kommt aus dem Lüftungsschacht.'},
+ {n:'Frau Sommer',e:'👩',r:'Beschuldigte',l:[1,3,0xe0609a,1],s:'Ich arbeite nachts und bin gar nicht daheim.',
+  q:[['Wo sind Sie nachts?','Im Spital, Nachtschicht. Meine Schichtpläne kann ich zeigen.',1],['Haben Sie Musik?','Kaum, nur manchmal leise.',0],['Mögen Sie Herrn Lutz?','Wir grüssen uns.',0]],c:'Frau Sommer arbeitet nachts im Spital und ist nicht zuhause.'},
+ {n:'Frau Dietrich',e:'👩‍💼',r:'Hausverwaltung',l:[1,5,0x4a8a8a,1],s:'Ich habe schon mehrere Beschwerden.',
+  q:[['Von welchem Stockwerk kommen die Beschwerden?','Auch aus dem Erdgeschoss. Es ist der Schacht, er überträgt alles.',1],['Wie hoch ist die Miete?','Das ist hier nicht wichtig.',0],['Haben Sie Beweise?','Ein Protokoll von Herrn Lutz, mehr nicht.',0]],c:'Auch im Erdgeschoss hört man den Lärm: Der Schacht überträgt ihn aus anderen Wohnungen.'},
+ {n:'Herr Pavlovic',e:'🧑',r:'Mieter Erdgeschoss',l:[1,0,0x3d8ef0,1],s:'Ich spiele manchmal abends Gitarre.',
+  q:[['Spielen Sie spät?','Manchmal bis Mitternacht. Ich wusste nicht, dass es so weit trägt.',1],['Wie gut spielen Sie?','Ganz okay. Meine Katze findet es toll.',0],['Mögen Sie Herrn Lutz?','Ich kenne ihn kaum.',0]],c:'Herr Pavlovic spielt abends Gitarre, bis Mitternacht.'}],
+ v:[['Frau Sommer bekommt eine Verwarnung.','x','Sie ist gar nicht zuhause.',[-2,-1,-2]],['Herr Pavlovic wird freundlich gebeten, abends leiser zu spielen und die Hausverwaltung dichtet den Schacht ab.','b','Der Lärm ist weg, Frau Sommer wird entlastet und alle reden wieder miteinander.',[2,2,2]],['Herr Pavlovic bekommt eine hohe Strafe.','x','Er wusste nichts davon, ein Gespräch wäre besser gewesen.',[-2,-1,-1]],['Alles bleibt, wie es ist.','o','Das Problem würde bestehen bleiben.',[0,-1,-1]]]},
+{id:'e2',a:3,t:'Die Kaution',ic:'🏠',ort:'Wohnung',
+ intro:'Nico zieht aus. Die Vermieterin behält die ganze Kaution wegen angeblicher Schäden. Nico findet das unfair.',
+ laws:['Normale Abnutzung darf nicht von der Kaution abgezogen werden.','Echte Schäden müssen belegt werden.','Beim Auszug wird ein Protokoll mit beiden Seiten erstellt.'],
+ beweise:[['📋','Übergabeprotokoll vom Einzug'],['🖼️','Fotos der Wohnung beim Auszug']],
+ p:[
+ {n:'Nico',e:'🧑',r:'Mieter',l:[1,0,0x3d8ef0,1],s:'Das waren normale Gebrauchsspuren.',
+  q:[['Wie lange haben Sie dort gewohnt?','Sieben Jahre. Alles normal abgenutzt.',1],['Wie hoch ist die Kaution?','Zu hoch, um sie zu verschenken.',0],['Sind Sie umgezogen?','Ja, zum Glück.',0]],c:'Nico hat sieben Jahre in der Wohnung gewohnt.'},
+ {n:'Frau Hartmann',e:'👩‍💼',r:'Vermieterin',l:[1,5,0x8a4a6a,1],s:'Die Wohnung braucht eine Sanierung!',
+  q:[['Welche Schäden sind neu?','Ein Loch in der Wand, ca. 20 Franken zum Verputzen.',1],['Wie alt ist die Farbe?','Älter als der Mieter.',0],['Wollen Sie das Geld?','Es geht ums Prinzip.',0]],c:'Neu ist nur ein Loch in der Wand, Kosten rund 20 Franken.'},
+ {n:'Herr Vogt',e:'🧑‍🔧',r:'Gutachter',l:[1,1,0x5a6a78,1.05],s:'Ich habe die Wohnung begutachtet.',
+  q:[['Was ist normale Abnutzung?','Vergilbte Wände und Kratzer im Parkett nach sieben Jahren. Das zahlt der Mieter nicht.',1],['Wie lange dauert ein Gutachten?','Zwei Stunden, aber gefühlt zwei Wochen.',0],['Mögen Sie Ihren Beruf?','Es gibt Schlimmeres.',0]],c:'Vergilbte Wände und Kratzer sind normale Abnutzung. Nur das Loch ist ein echter Schaden.'}],
+ v:[['Die Vermieterin behält die ganze Kaution.','x','Normale Abnutzung darf nicht abgezogen werden.',[-2,-1,-2]],['Nur die 20 Franken für das Loch werden abgezogen, der Rest geht zurück an Nico.','b','Beide Seiten akzeptieren das Ergebnis, und das Protokoll wird korrekt abgeschlossen.',[2,1,2]],['Nico bekommt alles, die Vermieterin trägt den Schaden.','o','Fast fair, aber das Loch gehört zu den echten Schäden.',[0,0,-1]],['Die Hälfte der Kaution wird abgezogen.','x','Das ist nicht begründet.',[-1,-1,-2]]]},
+{id:'e3',a:3,t:'Der defekte Laptop',ic:'💻',ort:'Gericht',
+ intro:'Frau Keller kaufte einen Laptop online. Nach acht Monaten geht er nicht mehr an. Der Händler sagt: Wasserschaden, keine Garantie.',
+ laws:['Bei Mängeln innerhalb der Garantie hat der Käufer Anspruch auf Reparatur oder Ersatz.','Wer behauptet, der Käufer sei schuld, muss das belegen.','Technische Gutachten klären den Fehler.'],
+ beweise:[['💻','Laptop mit unversehrtem Wassersiegel'],['🧾','Kaufbeleg vom März']],
+ p:[
+ {n:'Frau Keller',e:'👩',r:'Kundin',l:[1,3,0xe0609a,1],s:'Ich habe keinen Tropfen Wasser darauf gekippt!',
+  q:[['Wann haben Sie den Laptop gekauft?','Im März, hier ist der Beleg. Das ist erst acht Monate her.',1],['Wie hoch war der Preis?','Zu hoch für ein Gerät, das nicht funktioniert.',0],['Trinken Sie am Laptop?','Nur Wasser, aber nie darauf.',0]],c:'Der Laptop wurde im März gekauft, also vor acht Monaten.'},
+ {n:'Herr Brun',e:'👨‍💼',r:'Händler',l:[1,1,0x4a6a8a,1.05],s:'Das sieht nach Wasserschaden aus.',
+  q:[['Haben Sie das geprüft?','Nur kurz angeschaut. Ich glaube einfach, es war Wasser.',1],['Wie viele Laptops verkaufen Sie?','Hunderte. Alle perfekt, bis auf diesen.',0],['Haben Sie Beweise?','Mein Bauchgefühl.',0]],c:'Herr Brun hat den Laptop nicht richtig geprüft, er vermutet nur.'},
+ {n:'Herr Aydin',e:'🧑‍🔧',r:'Techniker',l:[2,0,0x3d6a8a,1],s:'Ich habe das Gerät geöffnet.',
+  q:[['Gibt es Wasserspuren?','Nein, das Siegel ist unversehrt. Der Akku ist defekt, ein Produktionsfehler.',1],['Wie lange dauerte die Prüfung?','Dreissig Minuten.',0],['Mögen Sie Laptops?','Ich mag sie, wenn sie funktionieren.',0]],c:'Keine Wasserspuren: Das Siegel ist intakt, der Akku hat einen Produktionsfehler.'}],
+ v:[['Der Händler repariert oder ersetzt den Laptop kostenlos.','b','Frau Keller bekommt einen funktionierenden Laptop, der Händler prüft künftig besser.',[2,1,2]],['Frau Keller zahlt die Hälfte der Reparatur.','x','Der Fehler liegt beim Gerät, nicht bei ihr.',[-2,-1,-2]],['Frau Keller bekommt das Geld zurück, der Händler behält das defekte Gerät.','o','Auch eine gerechte Lösung, wenn die Kundin das möchte.',[1,0,0]],['Der Händler hat recht.','x','Er hat keinen Beweis für einen Wasserschaden.',[-2,-1,-2]]]},
+{id:'e4',a:3,t:'Unfall an der Kreuzung',ic:'🚲',ort:'Kreuzung',
+ intro:'Ein Auto und ein Velo sind zusammengestossen. Beide sagen, der andere sei schuld. Wer hatte Vortritt?',
+ laws:['Rechtsvortritt: Wer von rechts kommt, hat meist Vortritt, wenn nichts anderes signalisiert ist.','Wer ohne Licht fährt, trägt eine Mitschuld.','Bei Unfällen kann die Schuld auch geteilt werden.'],
+ beweise:[['🚗','Delle am Auto, rechts vorne'],['🚲','Velo ohne Licht']],
+ p:[
+ {n:'Frau Rey',e:'👩',r:'Autofahrerin',l:[1,2,0xaa4ec0,1],s:'Er kam aus dem Nichts!',
+  q:[['Woher kam das Velo?','Von rechts, aus der Seitenstrasse.',1],['Wie schnell waren Sie?','So schnell wie erlaubt. Vielleicht ein bisschen schneller.',0],['Haben Sie geschaut?','Ja. Nach links.',0]],c:'Das Velo kam von rechts, aus der Seitenstrasse.'},
+ {n:'Herr Lang',e:'🧑',r:'Velofahrer',l:[1,0,0xe35050,1.05],s:'Ich hatte Vortritt!',
+  q:[['Hatten Sie Licht an?','Nein, es war noch hell genug. Es war aber schon Dämmerung.',1],['Fahren Sie täglich?','Jeden Tag, bei jedem Wetter.',0],['Welche Farbe hat Ihr Velo?','Schwarz wie die Nacht.',0]],c:'Herr Lang fuhr ohne Licht in der Dämmerung.'},
+ {n:'Frau Moser',e:'👵',r:'Zeugin',l:[1,4,0x6aa84a,1],s:'Ich habe alles von der Bank gesehen.',
+  q:[['Wer kam von rechts?','Der Velofahrer, er hatte Vortritt. Aber er fuhr ohne Licht.',1],['Wie lange sassen Sie dort?','Eine Stunde, ich liebe es, Leute zu beobachten.',0],['Mögen Sie Autos?','Nein. Sie sind laut.',0]],c:'Frau Moser: Der Velofahrer hatte Vortritt, fuhr aber ohne Licht.'}],
+ v:[['Die Autofahrerin ist allein schuld.','o','Das Velo hatte Vortritt, aber ohne Licht trägt Herr Lang eine Mitschuld.',[0,0,-1]],['Der Autofahrerin überwiegend schuld (ca. 70 Prozent), der Velofahrer teilweise (ca. 30 Prozent), weil er ohne Licht fuhr.','b','Beide tragen einen Teil. Das ist fair und hilft, solche Unfälle in Zukunft zu vermeiden.',[2,1,2]],['Der Velofahrer ist allein schuld.','x','Er hatte Vortritt.',[-2,-1,-2]],['Beide sind unschuldig.','x','Beide haben Fehler gemacht.',[-1,-1,-2]]]},
+{id:'e5',a:3,t:'Die verschwundenen Spenden',ic:'🧡',ort:'Vereinsraum',
+ intro:'Bei einem Wohltätigkeitslauf wurden 2000 Franken gesammelt, aber auf dem Vereinskonto fehlt das Geld. Die Kassierin steht unter Verdacht.',
+ laws:['Spenden müssen korrekt und nachvollziehbar verwaltet werden.','Ein Fehler ist noch kein Betrug.','Kontoauszüge zeigen, wohin Geld gegangen ist.'],
+ beweise:[['🏦','Kontoauszug des Vereins'],['📄','Überweisungsbeleg mit falscher IBAN']],
+ p:[
+ {n:'Frau Wyss',e:'👩‍💼',r:'Kassierin',l:[1,3,0x8a4a6a,1],s:'Ich habe alles überwiesen!',
+  q:[['Wann haben Sie überwiesen?','Am Montag. Hier ist der Beleg.',1],['Wie viel war es?','Zweitausend Franken. Genau.',0],['Mögen Sie Zahlen?','Mehr als Menschen.',0]],c:'Frau Wyss hat am Montag überwiesen und hat einen Beleg.'},
+ {n:'Herr Schneider',e:'👨‍💼',r:'Präsident',l:[1,4,0x4a6a8a,1.05],s:'Das Geld ist nicht angekommen.',
+  q:[['Haben Sie den Beleg geprüft?','Ja, die IBAN auf dem Beleg weicht von unserer ab. Eine Ziffer ist falsch.',1],['Wie viele Mitglieder haben wir?','Etwa hundert.',0],['Vertrauen Sie Frau Wyss?','Bisher schon.',0]],c:'Auf dem Beleg stimmt eine Ziffer der IBAN nicht.'},
+ {n:'Frau Bachmann',e:'👩',r:'Bankmitarbeiterin',l:[1,2,0x4a8a8a,1],s:'Ich habe nachgeschaut.',
+  q:[['Wo ist das Geld gelandet?','Auf einem fremden Konto wegen der falschen IBAN. Man kann es zurückfordern.',1],['Wie viele Überweisungen gibt es täglich?','Tausende.',0],['Ist das ein Betrug?','Nein, ein Zahlendreher.',0]],c:'Das Geld ging wegen der falschen IBAN auf ein fremdes Konto und lässt sich zurückfordern.'}],
+ v:[['Frau Wyss muss 2000 Franken selbst bezahlen.','x','Es war ein Versehen, kein Betrug.',[-2,-1,-2]],['Das Geld wird bei der Bank zurückgefordert. Der Verein führt ein Vier-Augen-Prinzip für Überweisungen ein.','b','Das Geld kommt zurück, Frau Wyss ist entlastet und der Verein ist besser geschützt.',[2,2,2]],['Frau Wyss tritt zurück.','o','Das wäre nicht nötig gewesen, ein Fehler gehört zur Arbeit.',[0,-1,0]],['Die Spenden sind weg, Pech gehabt.','x','Man kann das Geld zurückfordern.',[-2,-1,-2]]]}
+];
+/* ═══ Richter-Spiel: Engine ═══ */
+(function(){
+'use strict';
+const CASES=[].concat(CASES0,CASES1,CASES2,CASES3);
+const AGE_LABELS=['Bis 6','7 bis 12','13 bis 17','Ab 18'];
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function clr(n){while(n.firstChild)n.removeChild(n.firstChild);}
+let NAME='Gast';try{NAME=sessionStorage.getItem('mischa_current')||'Gast';}catch(e){}
+function pretty(n){return n.charAt(0).toUpperCase()+n.slice(1);}
+const SKEY='richter_v1_'+NAME;
+let SAVE={s:{},f:0,m:0,k:0,ag:null};
+try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&typeof r==='object'&&r.s&&typeof r.s==='object')SAVE=Object.assign(SAVE,r);}catch(e){}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
+function totalStars(){let t=0;for(const k in SAVE.s){const v=+SAVE.s[k];if(v>0&&v<=3)t+=v;}return t;}
+function rank(){const t=totalStars();return t>=35?'Oberster Richter':t>=20?'Stadtrichter':t>=8?'Dorfrichter':'Schulgericht-Richter';}
+function defaultAge(){let by=2000;try{by=+sessionStorage.getItem('mischa_birthyear')||2000;}catch(e){}
+  const a=new Date().getFullYear()-by;return a<7?0:a<=12?1:a<=17?2:3;}
+let AG=(SAVE.ag!=null&&SAVE.ag>=0&&SAVE.ag<=3)?SAVE.ag:defaultAge();
+
+/* ── Sound ── */
+let AC=null;
+function sfx(k){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+  if(k==='gavel'){o.type='square';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.start(t);o.stop(t+.25);}
+  else if(k==='good'){o.type='sine';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.1);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.4);}
+  else if(k==='bad'){o.type='sawtooth';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(90,t+.3);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.4);}
+  else{o.type='triangle';o.frequency.setValueAtTime(500,t);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.start(t);o.stop(t+.1);}
+}catch(e){}}
+
+/* ── Three.js Szene ── */
+let renderer,scene,camera,raycaster,mouse,cv=$('cv');
+const pickables=[];let personG=[],audience=[],hammerG,hovered=null,toastT=null;
+let yaw=0,pitch=0,yawT=0,pitchT=0,drag=null,clock;
+function mkTex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry||rx);}return t;}
+function woodTex(base,dark,rx,ry,vertical){return mkTex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<8;i++){const p=i*32;g.fillStyle=(i%2)?'rgba(0,0,0,.08)':'rgba(255,255,255,.04)';if(vertical)g.fillRect(p,0,32,h);else g.fillRect(0,p,w,32);
+    g.strokeStyle=dark;g.lineWidth=2;g.beginPath();if(vertical){g.moveTo(p,0);g.lineTo(p,h);}else{g.moveTo(0,p);g.lineTo(w,p);}g.stroke();}
+  g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1;for(let i=0;i<40;i++){g.beginPath();const a=Math.random()*w,b=Math.random()*h;if(vertical){g.moveTo(a,b);g.lineTo(a+Math.random()*3,b+30);}else{g.moveTo(a,b);g.lineTo(a+30,b+Math.random()*3);}g.stroke();}},rx,ry);}
+function M(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));}
+function box(w,h,d,mat,x,y,z,par){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(par||scene).add(m);return m;}
+function cyl(rt,rb,h,mat,x,y,z,par,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),mat);m.position.set(x,y,z);(par||scene).add(m);return m;}
+
+const SKIN=[0xf6d3b3,0xe3b48c,0xbb8460,0x8a5a3a],HAIR=[0x2a1a10,0x5a3a1a,0xd0a860,0x8a2a1a,0xb8b8b8,0x1a1a2a,0xeeeeee];
+function mkPerson(l,sit){const g=new THREE.Group();const sk=SKIN[l[0]%4],hr=HAIR[l[1]%HAIR.length],cl=l[2],h=l[3]||1;
+  const skm=M(sk),clm=M(cl);
+  if(!sit){box(.16,.7,.18,M(0x2a2a3a),-.12,.35,0,g);box(.16,.7,.18,M(0x2a2a3a),.12,.35,0,g);}
+  const body=cyl(.24,.3,.8,clm,0,sit?.4:1.05,0,g);
+  const bY=sit?.4:1.05;
+  box(.12,.62,.14,clm,-.36,bY+.02,0,g).rotation.z=.12;box(.12,.62,.14,clm,.36,bY+.02,0,g).rotation.z=-.12;
+  const headY=bY+.62;const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),skm);head.position.set(0,headY,0);g.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.215,16,10,0,Math.PI*2,0,Math.PI*.55),M(hr));hair.position.set(0,headY+.02,-.01);g.add(hair);
+  const em=M(0x111111);[-.07,.07].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),em);e.position.set(x,headY+.02,.18);g.add(e);});
+  const mo=box(.09,.02,.02,M(0x8a2a2a),0,headY-.08,.19,g);
+  g.userData.head=head;g.userData.mouth=mo;g.userData.base=0;g.scale.setScalar(h);return g;}
+function labelSprite(txt1,txt2){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');
+  g.fillStyle='rgba(20,12,6,.85)';const r=28;g.beginPath();g.moveTo(r,8);g.lineTo(512-r,8);g.quadraticCurveTo(504,8,504,r+8);g.lineTo(504,120);g.quadraticCurveTo(504,136,488,136);g.lineTo(24,136);g.quadraticCurveTo(8,136,8,120);g.lineTo(8,r+8);g.quadraticCurveTo(8,8,r,8);g.fill();
+  g.strokeStyle='#FFD700';g.lineWidth=4;g.stroke();g.textAlign='center';g.fillStyle='#FFD700';g.font='bold 54px Arial';g.fillText(txt1,256,70);g.fillStyle='#fff';g.font='34px Arial';g.fillText(txt2,256,116);
+  const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(1.5,.47,1);s.renderOrder=10;return s;}
+function iconSprite(ch,sz){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.font='96px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,64,70);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(sz,sz,1);s.renderOrder=11;return s;}
+function tag(g,id,label){g.userData.id=id;g.userData.label=label;pickables.push(g);}
+
+function build(){
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x2a1a10);scene.fog=new THREE.Fog(0x2a1a10,14,30);
+  camera=new THREE.PerspectiveCamera(60,1,.1,60);camera.position.set(0,1.75,3.8);
+  scene.add(new THREE.AmbientLight(0xffe8c8,.62));
+  const hemi=new THREE.HemisphereLight(0xfff0d8,0x4a3020,.45);scene.add(hemi);
+  const pl=new THREE.PointLight(0xffd9a0,.9,22);pl.position.set(0,5,-3);scene.add(pl);
+  const pl2=new THREE.PointLight(0xffe0b0,.5,18);pl2.position.set(0,3,2);scene.add(pl2);
+  // Boden
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(26,30),new THREE.MeshLambertMaterial({map:woodTex('#8a5a32','#4a2a12',6,6)}));fl.rotation.x=-Math.PI/2;fl.position.set(0,0,-6);scene.add(fl);
+  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(2.2,12),M(0x7a1a22));carpet.rotation.x=-Math.PI/2;carpet.position.set(0,.01,-9);scene.add(carpet);
+  // Wände
+  const panel=woodTex('#6a3f20','#35200e',3,1,true);
+  const wallMat=M(0xe9dcc0),panMat=new THREE.MeshLambertMaterial({map:panel});
+  function wall(w,x,z,ry){const g=new THREE.Group();const up=new THREE.Mesh(new THREE.PlaneGeometry(w,4),wallMat);up.position.y=4;g.add(up);const lo=new THREE.Mesh(new THREE.PlaneGeometry(w,2),panMat);lo.position.y=1;g.add(lo);
+    const rail=box(w,.12,.1,M(0x3a200c),0,2.02,.04,g);g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);}
+  wall(26,0,-14,0);wall(30,-10,-6,Math.PI/2);wall(30,10,-6,-Math.PI/2);
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(26,30),M(0xd8c8a8));ce.rotation.x=Math.PI/2;ce.position.set(0,6,-6);scene.add(ce);
+  for(let i=0;i<3;i++){const lm=new THREE.Mesh(new THREE.BoxGeometry(2.4,.1,.5),new THREE.MeshBasicMaterial({color:0xfff2c8}));lm.position.set(0,5.9,-1-i*4.5);scene.add(lm);}
+  // Siegel
+  const seal=new THREE.Mesh(new THREE.CircleGeometry(1.1,32),new THREE.MeshBasicMaterial({map:mkTex(256,256,(g,w,h)=>{g.fillStyle='#c9a227';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.fillStyle='#8a6a10';g.beginPath();g.arc(128,128,108,0,7);g.fill();g.font='130px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('⚖️',128,138);})}));seal.position.set(0,4.1,-13.9);scene.add(seal);
+  // Fahnen
+  function flag(x,c1,c2,cross){cyl(.04,.04,4,M(0x9a7a30),x,2.5,-13.4);cyl(.06,.06,.1,M(0xd4af37),x,4.55,-13.4);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1),new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:mkTex(150,100,(g,w,h)=>{g.fillStyle=c1;g.fillRect(0,0,w,h);g.fillStyle=c2;if(cross){g.fillRect(60,20,30,60);g.fillRect(40,35,70,30);}else{g.fillRect(0,h*.6,w,h*.4);}})}));f.position.set(x+(x<0?.8:-.8),3.9,-13.4);scene.add(f);}
+  flag(-3.6,'#d52b1e','#ffffff',true);flag(3.6,'#1b3a8a','#e8c13a',false);
+  // Zeugenpult mit Mikrofon (Mitte hinten)
+  box(2.6,1.1,.9,M(0x5a3418),0,.55,-6.4);box(2.8,.1,1.1,M(0x7a4a24),0,1.12,-6.4);
+  cyl(.02,.02,.4,M(0x222222),0,1.35,-6.3);const mic=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(0x222222));mic.position.set(0,1.58,-6.3);scene.add(mic);
+  // Zuschauerbänke
+  const bm=M(0x7a4a24);
+  for(let r=0;r<4;r++){const z=-8-r*1.5;[[-1,1],[1,1]].forEach(s=>{const cx=s[0]*3.6;box(4.4,.1,.7,bm,cx,.5,z);box(4.4,.7,.1,bm,cx,.9,z-.4);box(4.4,.5,.1,M(0x5a3418),cx,.25,z);
+    for(let i=0;i<3;i++){if(Math.random()<.6){const p=mkPerson([Math.floor(Math.random()*4),Math.floor(Math.random()*7),[0x4a6a8a,0x8a4a6a,0x6aa84a,0xc0a040,0x6a4aa8,0x888888][Math.floor(Math.random()*6)],.9+Math.random()*.15],true);p.position.set(cx-1.5+i*1.5,.45,z+.02);p.userData.aud=1;p.userData.ph=Math.random()*6;scene.add(p);audience.push(p);}}});}
+  // Wache rechts
+  const wacht=mkPerson([1,5,0x1a2a4a,1.08]);wacht.position.set(5.2,0,-4.2);wacht.rotation.y=-.5;scene.add(wacht);
+  // Vordergrund: Richtertisch
+  const wd=M(0x6a3f20);box(8,.14,2,new THREE.MeshLambertMaterial({map:woodTex('#7a4a24','#3a200c',3,1)}),0,1.0,1.5);box(8,1,.14,wd,0,.5,2.45);
+  [-3.9,3.9].forEach(x=>box(.14,1,2,wd,x,.5,1.5));
+  // Hammer
+  hammerG=new THREE.Group();const hm=M(0x8a5a2a);const head=cyl(.13,.13,.42,hm,0,.2,0,hammerG,16);head.rotation.z=Math.PI/2;
+  [-.2,.2].forEach(x=>cyl(.15,.15,.05,M(0x3a2410),x,.2,0,hammerG,16).rotation.z=Math.PI/2);
+  cyl(.04,.04,.55,hm,0,-.12,0,hammerG,10);
+  hammerG.scale.setScalar(.8);hammerG.userData.s=.8;hammerG.position.set(1.7,1.18,.95);hammerG.rotation.set(0,.5,0);scene.add(hammerG);
+  box(.6,.1,.6,M(0x5a3418),1.7,1.12,.95);hammerG.position.y=1.26;
+  tag(hammerG,'hammer','🔨 Hammer: Urteil sprechen');
+  // Gesetzbuch
+  const bk=new THREE.Group();box(.78,.16,1.0,M(0x9a1a1a),0,0,0,bk);box(.7,.12,.92,M(0xf6efd8),.03,0,0,bk);box(.8,.17,.06,M(0x7a1010),-.38,0,0,bk);
+  const gold=new THREE.Mesh(new THREE.PlaneGeometry(.4,.14),new THREE.MeshBasicMaterial({map:mkTex(128,64,(g,w,h)=>{g.fillStyle='#c9a227';g.font='bold 34px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('§ § §',64,34);}),transparent:true}));gold.rotation.x=-Math.PI/2;gold.position.set(0,.09,-.1);bk.add(gold);
+  bk.scale.setScalar(.8);bk.position.set(-1.7,1.15,.95);bk.rotation.y=.18;scene.add(bk);tag(bk,'book','📕 Gesetzbuch');
+  // Akte (Ledermappe) + Papiere
+  const ak=new THREE.Group();box(1.0,.06,1.3,M(0x4a2a14),0,0,0,ak);box(.9,.03,1.2,M(0xf6f6ee),0,.045,0,ak);
+  const lines=new THREE.Mesh(new THREE.PlaneGeometry(.7,.9),new THREE.MeshBasicMaterial({map:mkTex(64,90,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#9a9a9a';for(let y=8;y<h;y+=9)g.fillRect(6,y,w-12-(y%3)*8,2);}),transparent:false}));lines.rotation.x=-Math.PI/2;lines.position.y=.065;ak.add(lines);
+  ak.scale.setScalar(.8);ak.position.set(-.45,1.1,1.0);ak.rotation.y=-.08;scene.add(ak);tag(ak,'akte','📁 Akte: Fall und Beweise');
+  // Deko: grüner Ordner, Block, Mikrofon
+  const gr=new THREE.Group();box(.8,.05,1.05,M(0x2f7a46),0,0,0,gr);gr.scale.setScalar(.8);gr.position.set(.65,1.1,1.0);gr.rotation.y=.2;scene.add(gr);
+  box(.45,.04,.6,M(0x181818),.9,1.13,.9).rotation.y=.2;
+  cyl(.025,.025,.36,M(0x222222),.1,1.27,.65);const m2=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(0x222222));m2.position.set(.1,1.48,.65);scene.add(m2);
+  box(.4,.04,.55,M(0xf4f4ec),.15,1.09,1.1).rotation.y=-.3;
+}
+const SLOTS={2:[[-1.7,-2.8],[1.7,-2.8]],3:[[-3,-2.4],[0,-3.8],[3,-2.4]],4:[[-3.7,-2],[-1.25,-3.5],[1.25,-3.5],[3.7,-2]]};
+function clearPersons(){personG.forEach(p=>{scene.remove(p.g);const i=pickables.indexOf(p.g);if(i>=0)pickables.splice(i,1);});personG=[];}
+function placePersons(c){clearPersons();const sl=SLOTS[c.p.length]||SLOTS[3];
+  c.p.forEach((pp,i)=>{const g=new THREE.Group();const fig=mkPerson(pp.l);g.add(fig);const s=sl[i];g.position.set(s[0],0,s[1]);
+    const lab=labelSprite(pp.e+' '+pp.n,pp.r);lab.position.set(0,2.55*Math.max(1,(pp.l[3]||1)*.97),0);g.add(lab);
+    const q=iconSprite('❓',.55);q.position.set(0,2.05*(pp.l[3]||1),0);g.add(q);
+    scene.add(g);tag(g,'p'+i,pp.e+' '+pp.n+' befragen');g.userData.pi=i;
+    personG.push({g,fig,q,lab,t:Math.random()*6,react:0,kind:0,done:false});});}
+
+/* ── Spielzustand ── */
+let CUR=null,ST=null;
+function startCase(c){CUR=c;ST={asked:c.p.map(()=>false),wrong:0,vtries:0,clues:[],best:false,pw:c.p.map(()=>[false,false,false]),done:false};
+  placePersons(c);closeDlg();closeMod();updHud();setTip('Tippe auf die Personen und höre alle an. Dann zum Hammer 🔨.');}
+function setTip(t){$('tip').textContent=t;}
+function updHud(){const h=$('hl');clr(h);
+  h.appendChild(el('b',null,'⚖️ '+pretty(NAME)+' · '+rank()));h.appendChild(el('br'));
+  h.appendChild(document.createTextNode(CUR?(CUR.ic+' '+CUR.t+(ST?(' · '+ST.asked.filter(Boolean).length+'/'+CUR.p.length+' gehört'):'')):'Wähle einen Fall im Menü'));
+  const m=$('meters');clr(m);[['⚖️',SAVE.f],['💗',SAVE.m],['💡',SAVE.k]].forEach(a=>{m.appendChild(el('span',null,a[0]+' '+Math.max(0,a[1])));});
+  m.title='Fairness, Mitgefühl, Klugheit';}
+function toast(t,ok){const d=el('div','toast',t);if(ok===false)d.style.background='#7a2a1a',d.style.borderColor='#ffb08a';document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function stars(n){return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n);}
+function closeDlg(){$('dlg').style.display='none';}
+function closeMod(){$('mod').style.display='none';clr($('mod'));}
+function openMod(card){const m=$('mod');clr(m);m.appendChild(card);m.style.display='flex';}
+
+function openPerson(i){if(!CUR)return;sfx('click');const pp=CUR.p[i],pg=personG[i];const d=$('dlg');clr(d);d.style.display='block';
+  const who=el('div','who');const face=el('div','face',pp.e);const nm=el('div');nm.appendChild(el('div','nm',pp.n));nm.appendChild(el('div','rl',pp.r));who.appendChild(face);who.appendChild(nm);
+  const x=el('button','go sec','✕');x.style.marginLeft='auto';x.style.marginTop='0';x.onclick=closeDlg;who.appendChild(x);d.appendChild(who);
+  const tx=el('div','tx','„'+pp.s+'“');d.appendChild(tx);
+  const box=el('div');d.appendChild(box);
+  function showQ(){clr(box);
+    if(ST.asked[i]){tx.className='tx good';const rq=pp.q.find(q=>q[2]);tx.textContent='„'+rq[1]+'“';box.appendChild(el('div','hint','🔎 '+pp.c));return;}
+    pp.q.forEach((q,qi)=>{const b=el('button','opt',q[0]);if(ST.pw[i][qi])b.disabled=true;
+      b.onclick=()=>{if(q[2]){sfx('good');tx.className='tx good';tx.textContent='„'+q[1]+'“';ST.asked[i]=true;ST.clues.push({p:pp.n,t:pp.c,k:pp.k});pg.react=1;pg.kind=1;
+          if(pg.q)pg.q.visible=false;const ok=iconSprite('✅',.55);ok.position.set(0,2.05*(pp.l[3]||1),0);pg.g.add(ok);
+          clr(box);box.appendChild(el('div','hint','🔎 '+pp.c+' (in die Akte eingetragen)'));
+          const nx=el('button','go','Weiter');nx.onclick=()=>{closeDlg();if(ST.asked.every(Boolean))setTip('Alle gehört! Nimm jetzt den Hammer 🔨 und sprich das Urteil.');};box.appendChild(nx);updHud();
+        }else{sfx('bad');ST.pw[i][qi]=true;ST.wrong++;tx.className='tx odd';tx.textContent='„'+q[1]+'“';pg.react=1;pg.kind=2;b.disabled=true;}};
+      box.appendChild(b);});}
+  showQ();}
+
+function openBook(){sfx('click');const c=el('div','card book');c.appendChild(el('h2',null,'📕 Gesetzbuch'));
+  if(!CUR){c.appendChild(el('p',null,'Wähle zuerst einen Fall.'));}else{c.appendChild(el('p',null,'Das gilt in diesem Fall:'));const ul=el('ul');CUR.laws.forEach(l=>ul.appendChild(el('li',null,l)));c.appendChild(ul);
+  c.appendChild(el('p','sub','Vereinfachte Spielregeln für das Spiel, kein Rechtsrat.'));}
+  const b=el('button','go','Schliessen');b.onclick=closeMod;c.appendChild(b);openMod(c);}
+function openAkte(){sfx('click');const c=el('div','card');c.appendChild(el('h2',null,'📁 Akte: '+(CUR?CUR.t:'')));
+  if(!CUR){c.appendChild(el('p',null,'Wähle zuerst einen Fall.'));}else{
+  c.appendChild(el('p',null,'📍 '+CUR.ort+'. '+CUR.intro));c.appendChild(el('h2',null,'Beweise'));
+  const struck={};ST.clues.forEach(cl=>{if(cl.k!=null)struck[cl.k]=1;});
+  CUR.beweise.forEach((b,i)=>{const r=el('div','beweis');r.appendChild(el('span',null,b[0]));const s=el('span',null,b[1]);if(struck[i])s.style.textDecoration='line-through',s.style.opacity='.6';r.appendChild(s);c.appendChild(r);});
+  c.appendChild(el('h2',null,'Hinweise'));if(!ST.clues.length)c.appendChild(el('p','sub','Noch nichts. Befrage die Personen.'));
+  ST.clues.forEach(cl=>c.appendChild(el('div','hint','🔎 '+cl.p+': '+cl.t)));
+  c.appendChild(el('p','sub','Gehört: '+ST.asked.filter(Boolean).length+' von '+CUR.p.length));}
+  const b=el('button','go','Schliessen');b.onclick=closeMod;c.appendChild(b);openMod(c);}
+
+function swingHammer(cb){let t=0;const iv=setInterval(()=>{t+=.08;hammerG.rotation.z=-Math.sin(Math.min(t,1)*Math.PI)*1.0;if(t>=1){clearInterval(iv);hammerG.rotation.z=0;if(cb)cb();}},16);setTimeout(()=>sfx('gavel'),170);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function openHammer(){if(!CUR){toast('Wähle zuerst einen Fall im Menü',false);return;}
+  if(!ST.asked.every(Boolean)){sfx('bad');toast('Ich möchte erst alle hören! ('+ST.asked.filter(Boolean).length+'/'+CUR.p.length+')',false);return;}
+  sfx('click');const c=el('div','card');c.appendChild(el('h2',null,'🔨 Dein Urteil'));c.appendChild(el('p',null,'Was ist die gerechte Entscheidung?'));
+  shuffle(CUR.v).forEach(v=>{const b=el('button','opt',v[0]);b.onclick=()=>verdict(v);c.appendChild(b);});
+  const x=el('button','go sec','Noch nicht, ich schaue nochmal');x.onclick=closeMod;c.appendChild(x);openMod(c);}
+function verdict(v){swingHammer(()=>{ST.vtries++;const kind=v[1];const c=el('div','card');
+  c.appendChild(el('h2',null,kind==='b'?'✅ Gerechtes Urteil!':kind==='o'?'🤔 Geht, aber es geht besser':'❌ Das war nicht gerecht'));
+  c.appendChild(el('p',null,v[0]));c.appendChild(el('p',null,v[2]));
+  const fx=el('div','fx');[['⚖️',v[3][0]],['💗',v[3][1]],['💡',v[3][2]]].forEach(a=>{const s=el('span',a[1]>0?'pos':a[1]<0?'neg':null,a[0]+' '+(a[1]>0?'+':'')+a[1]);fx.appendChild(s);});c.appendChild(fx);
+  if(kind==='x'){sfx('bad');const b=el('button','go','Nochmal entscheiden');b.onclick=openHammer;c.appendChild(b);
+    personG.forEach(p=>{p.react=1;p.kind=2;});}
+  else{const first=ST.vtries===1;let st=kind==='b'?(first?(ST.wrong===0?3:2):1):1;if(kind==='o')st=1;
+    if(kind==='b')sfx('good');else sfx('click');
+    const old=+SAVE.s[CUR.id]||0;if(st>old){SAVE.s[CUR.id]=st;SAVE.f+=v[3][0];SAVE.m+=v[3][1];SAVE.k+=v[3][2];SAVE.f=Math.max(0,SAVE.f);SAVE.m=Math.max(0,SAVE.m);SAVE.k=Math.max(0,SAVE.k);save();}
+    personG.forEach(p=>{p.react=1;p.kind=kind==='b'?1:2;});
+    c.appendChild(el('div','stars',stars(st)));
+    if(kind==='o'){const b=el('button','go sec','Besser entscheiden');b.onclick=openHammer;c.appendChild(b);}
+    const nx=nextCase();const row=el('div');row.style.display='flex';row.style.gap='8px';row.style.flexWrap='wrap';
+    if(nx){const n=el('button','go','Nächster Fall ▶');n.onclick=()=>startCase(nx);row.appendChild(n);}
+    const l=el('button','go sec','Alle Fälle');l.onclick=openMenu;row.appendChild(l);c.appendChild(row);updHud();
+    if(rank()!==ST.rank0&&ST.rank0){c.appendChild(el('p',null,'🎖️ Neuer Rang: '+rank()+'!'));}}
+  openMod(c);});}
+function nextCase(){const list=CASES.filter(c=>c.a===AG);const i=list.indexOf(CUR);return i>=0&&i<list.length-1?list[i+1]:null;}
+
+function openMenu(){sfx('click');const c=el('div','card');c.style.width='min(640px,96vw)';
+  c.appendChild(el('h2',null,'⚖️ Richter-Spiel'));
+  c.appendChild(el('p',null,'Rang: '+rank()+' · '+totalStars()+' ★ · ⚖️ '+SAVE.f+' 💗 '+SAVE.m+' 💡 '+SAVE.k));
+  c.appendChild(el('p','sub','Alter wählen: ältere Gruppen haben schwierigere Fälle.'));
+  const tabs=el('div','tabs');AGE_LABELS.forEach((l,i)=>{const t=el('button','tab'+(i===AG?' on':''),l);t.onclick=()=>{AG=i;SAVE.ag=i;save();openMenu();};tabs.appendChild(t);});c.appendChild(tabs);
+  const gr=el('div','grid');CASES.filter(x=>x.a===AG).forEach(cs=>{const b=el('button','cs');b.appendChild(el('div','ic',cs.ic));b.appendChild(el('div','t',cs.t));b.appendChild(el('div','st',stars(+SAVE.s[cs.id]||0)));
+    b.onclick=()=>{ST_rank0=rank();startCase(cs);ST.rank0=ST_rank0;};gr.appendChild(b);});c.appendChild(gr);
+  const row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
+  const z=el('button','go sec','🦁 Zum Zoo');z.onclick=()=>{location.href='zoo.html?autostart=1';};row.appendChild(z);
+  if(CUR){const b=el('button','go','Weiter');b.onclick=closeMod;row.appendChild(b);}
+  c.appendChild(row);openMod(c);}
+let ST_rank0='';
+
+/* ── Eingabe ── */
+function setSize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  const asp=w/h;camera.fov=Math.min(95,Math.max(55,2*Math.atan(Math.tan(35*Math.PI/180)/asp)*180/Math.PI));camera.updateProjectionMatrix();}
+function pick(cx,cy){const r=cv.getBoundingClientRect();mouse.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(pickables,true);for(const h of hits){let o=h.object;while(o&&!(o.userData&&o.userData.id))o=o.parent;if(o&&o.userData.id)return o;}return null;}
+function act(o){if(!o)return;const id=o.userData.id;if(id==='hammer')openHammer();else if(id==='book')openBook();else if(id==='akte')openAkte();else if(id[0]==='p')openPerson(+id.slice(1));}
+function bindInput(){
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yw:yawT,pt:pitchT,moved:0};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));
+      yawT=Math.max(-.35,Math.min(.35,drag.yw+dx*.0035));pitchT=Math.max(-.14,Math.min(.14,drag.pt+dy*.0025));}
+    else if(e.pointerType==='mouse'){const o=pick(e.clientX,e.clientY);hovered=o;cv.style.cursor=o?'pointer':'grab';const hv=$('hov');if(o){hv.textContent=o.userData.label;hv.style.display='block';hv.style.left=(e.clientX+14)+'px';hv.style.top=(e.clientY+14)+'px';}else hv.style.display='none';}});
+  cv.addEventListener('pointerup',e=>{if(drag&&drag.moved<7){act(pick(e.clientX,e.clientY));}drag=null;});
+  cv.addEventListener('pointerleave',()=>{$('hov').style.display='none';});
+  $('menubtn').onclick=openMenu;
+  $('mod').addEventListener('pointerdown',e=>{if(e.target===$('mod')&&CUR)closeMod();});
+  addEventListener('resize',setSize);
+}
+function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
+  yaw+=(yawT-yaw)*.12;pitch+=(pitchT-pitch)*.12;const sw=Math.sin(t*.35)*.015;
+  camera.position.set(0,1.75,3.8);camera.lookAt(Math.sin(yaw+sw)*-9*1+0,1.1-pitch*9,-5);
+  if(!drag){camera.rotation.z=0;}
+  personG.forEach((p,i)=>{p.t+=.02;p.fig.position.y=Math.sin(p.t+i)*.015;
+    if(p.react>0){p.react-=.025;const k=p.react;if(p.kind===1)p.fig.position.y=Math.abs(Math.sin(k*9))*.25;else p.fig.rotation.z=Math.sin(k*30)*.12*k;if(p.react<=0){p.fig.rotation.z=0;p.react=0;}}
+    if(p.q&&p.q.visible)p.q.position.y=2.05*(CUR&&CUR.p[i]?CUR.p[i].l[3]||1:1)+Math.sin(p.t*2)*.08;
+    const hv=hovered&&hovered===p.g;p.g.scale.setScalar(hv?1.05:1);});
+  audience.forEach(a=>{a.position.y=.45+Math.sin(t*1.2+a.userData.ph)*.01;});
+  if(hammerG)hammerG.scale.setScalar(hovered===hammerG?.95:.8);
+  renderer.render(scene,camera);}
+function init(){
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});}catch(e){$('nogl').style.display='flex';return;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();clock=new THREE.Clock();
+  build();setSize();bindInput();updHud();setTip('Ziehen = umschauen · Tippen auf Personen, 🔨 Hammer, 📕 Buch und 📁 Akte');
+  window.__R={CASES,startCase,openMenu,get ST(){return ST;},get CUR(){return CUR;},openPerson,openHammer,verdict,personG:()=>personG,SAVE:()=>SAVE,pick,act};
+  loop();openMenu();}
+init();
+})();
+</script>
+</body>
+</html>
